@@ -209,8 +209,16 @@ export interface BodyMetric {
   note: string;
 }
 
+export interface BodyModelInfo {
+  custom: boolean;
+  version: string | null;
+  format: string | null;
+  name: string;
+}
+
 export interface BodySummary {
   profile: BodyProfile;
+  models: { male: BodyModelInfo };
   latest: {
     weight: number;
     bust: number;
@@ -268,6 +276,8 @@ export interface FitnessOverview {
   parts: string[];
   /** 统一默认打卡组次 */
   defaults: { sets: number; reps: number };
+  /** 每周训练目标（天），用于节律环达标判定 */
+  weeklyGoal: number;
   weekly: { week: string; sessions: number; volume: number; parts: string[] }[];
   recentDays: { date: string; part: string; exercises: number; volume: number }[];
   heat: { date: string; count: number }[];
@@ -343,6 +353,8 @@ export interface HealthSummary {
   };
   trends: Record<HealthMetricType, { date: string; value: number; value2?: number }[]>;
   periodStats: PeriodStats;
+  /** 性别为男时为 false，健康页据此隐藏经期记录 */
+  periodsVisible: boolean;
 }
 
 /* ---------------- 健康 - 检查记录 ---------------- */

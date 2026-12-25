@@ -9,7 +9,9 @@ import { getDb, save } from '../store.js';
 export function exposedProfile(profile = getDb().profile) {
   const base = profile || {};
   const age = ageFromBirthday(base.birthday);
-  return { ...base, age };
+  // 自定义模型文件索引属于内部资料，不随个人档案对外返回
+  const { bodyModels: _bodyModels, ...rest } = base;
+  return { ...rest, age };
 }
 
 /** 更新个人资料：仅允许白名单字段，保留头像与其他已有字段 */

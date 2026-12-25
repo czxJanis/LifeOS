@@ -6,28 +6,65 @@ const PARTS = ['背部', '臀腿', '胸部', '肩部', '手臂', '核心', '有�
 /** 全局默认打卡组次：统一在健身区调节，替代过去每个动作各存一份 */
 export const DEFAULT_SETS = 4;
 export const DEFAULT_REPS = 8;
+/** 训练节律环默认每周训练目标（天） */
+export const DEFAULT_WEEKLY_GOAL = 3;
 
 const positiveInt = (value, fallback) => {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? Math.min(parsed, 1000) : fallback;
 };
 
+function parseWeeklyGoal(value, fallback = DEFAULT_WEEKLY_GOAL) {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed >= 1 && parsed <= 7 ? parsed : fallback;
+}
+
+function savedFitnessSettings() {
+  return getDb().settings?.fitnessDefaults || {};
+}
+
 /** 读取统一默认组次；缺失或非法时回退到内置默认 */
 export function fitnessDefaults() {
-  const saved = getDb().settings?.fitnessDefaults || {};
+  const saved = savedFitnessSettings();
   return {
     sets: positiveInt(saved.sets, DEFAULT_SETS),
     reps: positiveInt(saved.reps, DEFAULT_REPS),
   };
 }
 
-export function updateFitnessDefaults(input = {}) {
+/** 读取每周训练频率目标；旧数据缺失时回退为每周 3 天 */
+export function fitnessWeeklyGoal() {
+  return parseWeeklyGoal(savedFitnessSettings().weeklyGoal, DEFAULT_WEEKLY_GOAL);
+}
+
+function writeFitnessSettings(patch) {
+  const current = savedFitnessSettings();
+  const defaults = fitnessDefaults();
   const next = {
-    sets: positiveInt(input.sets, DEFAULT_SETS),
-    reps: positiveInt(input.reps, DEFAULT_REPS),
+    ...current,
+    sets: patch.sets ?? defaults.sets,
+    reps: patch.reps ?? defaults.reps,
+    weeklyGoal: patch.weeklyGoal ?? fitnessWeeklyGoal(),
   };
   updateSettings({ fitnessDefaults: next });
   return next;
+}
+
+export function updateFitnessDefaults(input = {}) {
+  const current = fitnessDefaults();
+  const next = {
+    sets: input.sets === undefined ? current.sets : positiveInt(input.sets, DEFAULT_SETS),
+    reps: input.reps === undefined ? current.reps : positiveInt(input.reps, DEFAULT_REPS),
+  };
+  return writeFitnessSettings(next);
+}
+
+export function updateFitnessGoal(input = {}) {
+  const raw = input.weeklyGoal ?? input.goal;
+  const goal = Number(raw);
+  if (!Number.isInteger(goal) || goal < 1 || goal > 7) throw new Error('每周训练目标需为 1–7 天');
+  writeFitnessSettings({ weeklyGoal: goal });
+  return { weeklyGoal: goal };
 }
 
 // 段位参考：以“当前重量 / 自重”展示力量系数，并给出下一目标重量
@@ -155,6 +192,7 @@ export function fitnessOverview() {
     workouts,
     parts: PARTS,
     defaults: fitnessDefaults(),
+    weeklyGoal: fitnessWeeklyGoal(),
     weekly,
     recentDays,
     heat,

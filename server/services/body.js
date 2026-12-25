@@ -1,5 +1,6 @@
 import { getDb, insert, list, remove, save, todayISO, update } from '../store.js';
 import { isValidDate } from '../lib/dates.js';
+import { bodyModelsState } from './body-models.js';
 import { exposedProfile } from './profile.js';
 
 const round = (n, p = 1) => Math.round(n * 10 ** p) / 10 ** p;
@@ -99,6 +100,7 @@ export function bodySummary() {
 
   return {
     profile: exposedProfile(),
+    models: bodyModelsState(),
     latest: { ...merged, bmi: round(bmi, 1), whr: round(whr, 2), date: latest?.date || todayISO() },
     metrics,
     trend,
@@ -149,7 +151,10 @@ export function updateProfile(patch) {
   const db = getDb();
   const next = { ...db.profile };
   for (const key of ['name', 'gender', 'height', 'weight', 'bust', 'waist', 'hip']) {
-    if (patch[key] !== undefined) next[key] = key === 'name' || key === 'gender' ? patch[key] : Number(patch[key]) || 0;
+    if (patch[key] !== undefined) {
+      if (key === 'gender') next.gender = ['male', 'female', ''].includes(patch[key]) ? patch[key] : '';
+      else next[key] = key === 'name' ? patch[key] : Number(patch[key]) || 0;
+    }
   }
   if (patch.birthday !== undefined) {
     const v = String(patch.birthday || '').trim();

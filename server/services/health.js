@@ -1,4 +1,4 @@
-import { insert, list, remove, todayISO, update } from '../store.js';
+import { getDb, insert, list, remove, todayISO, update } from '../store.js';
 import { isValidDate } from '../lib/dates.js';
 
 const round = (n, p = 1) => Math.round(n * 10 ** p) / 10 ** p;
@@ -101,9 +101,13 @@ export function healthSummary() {
     .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
     .map(normalizeCheckup);
 
-  const periods = list('healthPeriods')
-    .sort((a, b) => String(b.startDate).localeCompare(String(a.startDate)) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
-    .map(normalizePeriod);
+  // 资料选择男性时不展示经期记录；原始记录仍保留在数据文件中，切回后恢复显示
+  const periodsVisible = getDb().profile?.gender !== 'male';
+  const periods = periodsVisible
+    ? list('healthPeriods')
+      .sort((a, b) => String(b.startDate).localeCompare(String(a.startDate)) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+      .map(normalizePeriod)
+    : [];
 
   const latest = {};
   for (const metric of metrics) {
@@ -148,6 +152,7 @@ export function healthSummary() {
     },
     trends,
     periodStats,
+    periodsVisible,
   };
 }
 

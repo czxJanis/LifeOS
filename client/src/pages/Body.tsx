@@ -15,6 +15,7 @@ const fmt = (n: number) => Math.round(n * 10) / 10;
 const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'];
 const DEFAULT_REPS = 8;
 const DEFAULT_SETS = 4;
+const DEFAULT_WEEKLY_GOAL = 3;
 
 function isoDay(date: Date) {
   const off = date.getTimezoneOffset() * 60000;
@@ -33,9 +34,9 @@ function ringArc(start: number, end: number, radius: number) {
   return `M ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2}`;
 }
 
-/** 训练节律环：外圈 12 段 = 近 12 周，弧长满格为每周 3 天目标；下方是本周逐日打卡 */
-function TrainingRhythm({ weekly, heat }: { weekly: FitnessOverview['weekly']; heat: { date: string; count: number }[] }) {
-  const GOAL = 3;
+/** 训练节律环：外圈 12 段 = 近 12 周，弧长满格 = 用户设定的每周目标；下方是本周逐日打卡 */
+function TrainingRhythm({ weekly, heat, goal }: { weekly: FitnessOverview['weekly']; heat: { date: string; count: number }[]; goal: number }) {
+  const target = goal > 0 ? goal : 3;
   const trained = new Map(heat.map((h) => [h.date, h.count]));
   const today = todayISO();
   const monday = new Date((weekly.at(-1)?.week || today) + 'T12:00:00');
@@ -46,7 +47,7 @@ function TrainingRhythm({ weekly, heat }: { weekly: FitnessOverview['weekly']; h
     const date = isoDay(day);
     return { date, count: trained.get(date) || 0 };
   });
-  const hitWeeks = weekly.filter((w) => w.sessions >= GOAL).length;
+  const hitWeeks = weekly.filter((w) => w.sessions >= target).length;
   const thisWeekDays = week.filter((d) => d.count).length;
 
   return (
@@ -56,8 +57,8 @@ function TrainingRhythm({ weekly, heat }: { weekly: FitnessOverview['weekly']; h
           <circle cx={RING} cy={RING} r={64} fill="none" stroke="rgba(0,0,0,.06)" strokeWidth="1" strokeDasharray="2 8" />
           {weekly.map((w, i) => {
             const start = i * 30 + 4;
-            const pct = Math.min(1, w.sessions / GOAL);
-            const hit = w.sessions >= GOAL;
+            const pct = Math.min(1, w.sessions / target);
+            const hit = w.sessions >= target;
             const current = i === weekly.length - 1;
             return (
               <g key={w.week}>
@@ -75,7 +76,7 @@ function TrainingRhythm({ weekly, heat }: { weekly: FitnessOverview['weekly']; h
                     style={{ filter: hit ? 'drop-shadow(0 0 5px rgba(203, 162, 88, 0.55))' : undefined }}
                   />
                 )}
-                <title>{`${shortDate(w.week)} 这一周 · 训练 ${w.sessions} 天${w.parts.length ? ` · ${w.parts.join(' / ')}` : ''} · 训练量 ${Math.round(w.volume / 1000)}k kg`}</title>
+                <title>{`${shortDate(w.week)} 这一周 · 训练 ${w.sessions} 天（目标 ${target} 天）${w.parts.length ? ` · ${w.parts.join(' / ')}` : ''} · 训练量 ${Math.round(w.volume / 1000)}k kg`}</title>
               </g>
             );
           })}
@@ -91,7 +92,7 @@ function TrainingRhythm({ weekly, heat }: { weekly: FitnessOverview['weekly']; h
         </div>
       </div>
 
-      <p className="rhythm-caption">顺时针每段一周 · 弧长满格 = 每周 3 天 · 金色为达标周</p>
+      <p className="rhythm-caption">顺时针每段一周 · 弧长满格 = 每周 {target} 天 · 金色为达标周</p>
 
       <div className="rhythm-week">
         <div className="between" style={{ marginBottom: 8 }}>
@@ -123,12 +124,16 @@ export function Body() {
   const [workoutModal, setWorkoutModal] = React.useState<{ open: boolean; row?: any }>({ open: false });
   const [exerciseModal, setExerciseModal] = React.useState<{ open: boolean; row?: Exercise }>({ open: false });
   const [defaultsOpen, setDefaultsOpen] = React.useState(false);
+  const [goalOpen, setGoalOpen] = React.useState(false);
+  const [modelBusy, setModelBusy] = React.useState(false);
+  const modelInput = React.useRef<HTMLInputElement>(null);
 
   const [metricForm, setMetricForm] = React.useState({ date: todayISO(), weight: '', bust: '', waist: '', hip: '', note: '' });
-  const [profileForm, setProfileForm] = React.useState({ name: '', birthday: '', height: '' });
+  const [profileForm, setProfileForm] = React.useState({ name: '', birthday: '', height: '', gender: '' });
   const [workoutForm, setWorkoutForm] = React.useState({ date: todayISO(), part: '背部', exercise: '', weight: '', unit: 'kg', reps: String(DEFAULT_REPS), sets: String(DEFAULT_SETS), note: '' });
   const [exerciseForm, setExerciseForm] = React.useState({ part: '背部', name: '', weight: '', unit: 'kg', level: '', note: '' });
   const [defaultsForm, setDefaultsForm] = React.useState({ sets: String(DEFAULT_SETS), reps: String(DEFAULT_REPS) });
+  const [goalForm, setGoalForm] = React.useState(String(DEFAULT_WEEKLY_GOAL));
 
   const body = bodyReq.data;
   const fitness = fitnessReq.data;
@@ -152,6 +157,12 @@ export function Body() {
   const exerciseNames = fitness?.exercises || [];
   /** 统一默认组次：只在一处设置，打卡与训练预填都取这里 */
   const currentDefaults = fitness?.defaults || { sets: DEFAULT_SETS, reps: DEFAULT_REPS };
+  /** 每周训练目标：节律环达标判定与文案统一取这里 */
+  const weeklyGoal = fitness?.weeklyGoal && fitness.weeklyGoal >= 1 && fitness.weeklyGoal <= 7 ? fitness.weeklyGoal : DEFAULT_WEEKLY_GOAL;
+  const maleModel = body.models?.male;
+  const isMale = profile.gender === 'male';
+  const customMaleModel = isMale && maleModel?.custom && maleModel.version ? maleModel : null;
+  const modelUrl = customMaleModel ? `/api/body/model/male?v=${encodeURIComponent(customMaleModel.version!)}` : undefined;
 
   /* ---------- actions ---------- */
   const openMetric = (row?: BodyMetric) => {
@@ -194,13 +205,13 @@ export function Body() {
   };
 
   const openProfile = () => {
-    setProfileForm({ name: profile.name || '', birthday: profile.birthday || '', height: String(profile.height || '') });
+    setProfileForm({ name: profile.name || '', birthday: profile.birthday || '', height: String(profile.height || ''), gender: profile.gender || '' });
     setProfileOpen(true);
   };
 
   const saveProfile = async () => {
     try {
-      await api.put('/body/profile', { name: profileForm.name, birthday: profileForm.birthday, height: Number(profileForm.height) });
+      await api.put('/body/profile', { name: profileForm.name, birthday: profileForm.birthday, height: Number(profileForm.height), gender: profileForm.gender });
       toast('档案已更新');
       setProfileOpen(false);
       refresh();
@@ -235,6 +246,71 @@ export function Body() {
       refresh();
     } catch (err: any) {
       toast(err.message, 'error');
+    }
+  };
+
+  /** 每周训练目标：只在这里设置，节律环达标判定会按目标重算 */
+  const openGoal = () => {
+    setGoalForm(String(weeklyGoal));
+    setGoalOpen(true);
+  };
+
+  const saveGoal = async () => {
+    const goal = Number(goalForm);
+    if (!goal || goal < 1 || goal > 7) return toast('每周目标需为 1–7 天', 'error');
+    try {
+      await api.put('/fitness/goal', { weeklyGoal: goal });
+      toast(`每周训练目标已更新为 ${goal} 天`);
+      setGoalOpen(false);
+      refresh();
+    } catch (err: any) {
+      toast(err.message, 'error');
+    }
+  };
+
+  const fileToBase64 = (file: File) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        const comma = result.indexOf(',');
+        resolve(comma >= 0 ? result.slice(comma + 1) : result);
+      };
+      reader.onerror = () => reject(new Error('读取模型文件失败'));
+      reader.readAsDataURL(file);
+    });
+
+  const uploadModel = async (file?: File | null) => {
+    if (!file) return;
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!['glb', 'bin'].includes(ext)) return toast('仅支持 .glb 或 .bin 模型文件', 'error');
+    if (file.size > 20 * 1024 * 1024) return toast('模型文件不能超过 20MB', 'error');
+    setModelBusy(true);
+    try {
+      const dataBase64 = await fileToBase64(file);
+      await api.post('/body/model', { gender: 'male', filename: file.name, dataBase64 });
+      toast('男性 3D 模型已保存，仅在本机数据目录中');
+      refresh();
+    } catch (err: any) {
+      toast(err.message || '上传失败', 'error');
+    } finally {
+      setModelBusy(false);
+      if (modelInput.current) modelInput.current.value = '';
+    }
+  };
+
+  const removeModel = async () => {
+    if (!customMaleModel) return;
+    if (!window.confirm('确定删除已上传的男性 3D 模型吗？删除后健身页将提示重新上传。')) return;
+    setModelBusy(true);
+    try {
+      await api.del('/body/model/male');
+      toast('已删除自定义模型');
+      refresh();
+    } catch (err: any) {
+      toast(err.message || '删除失败', 'error');
+    } finally {
+      setModelBusy(false);
     }
   };
 
@@ -352,7 +428,7 @@ export function Body() {
           <div className="card-head">
             <div>
               <div className="card-title">3D 形体</div>
-              <div className="card-sub">根据胸 / 腰 / 臀估算比例，可拖动旋转模型</div>
+              <div className="card-sub">{customMaleModel ? '显示已上传的男性 3D 模型，可拖动旋转；按上传原形显示' : isMale ? '男性档案使用自定义 3D 模型，上传后在这里显示' : '根据胸 / 腰 / 臀估算比例，可拖动旋转模型'}</div>
             </div>
             <div className="row" style={{ gap: 6 }}>
               <Tag tone="emerald">{body.shape.label}</Tag>
@@ -361,7 +437,42 @@ export function Body() {
           </div>
           <div className="body-hero">
             <div className="figure-wrap">
-              <BodyFigure height={profile.height} bust={latest.bust} waist={latest.waist} hip={latest.hip} />
+              {isMale && !customMaleModel ? (
+                <div className="body-model">
+                  <div className="body-model-stage body-model-placeholder-stage">
+                    <div className="body-model-placeholder">
+                      <Icon name="body" size={38} />
+                      <b>尚未上传男性 3D 模型</b>
+                      <p>选择男性档案后不会默认使用女性模型。上传本地 .glb 或 .bin 模型，会在这里按上传模型显示。</p>
+                      <div className="row" style={{ justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <button className="btn primary sm" disabled={modelBusy} onClick={() => modelInput.current?.click()}>
+                          <Icon name="upload" size={13} /> {modelBusy ? '上传中…' : '上传男性 3D 模型'}
+                        </button>
+                      </div>
+                      <span className="tiny muted">仅保存在本机数据目录 · glTF 2.0 .glb 或 LifeOS .bin · 最大 20MB · 顶点不超过 65535</span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <BodyFigure
+                    height={profile.height}
+                    bust={latest.bust}
+                    waist={latest.waist}
+                    hip={latest.hip}
+                    modelUrl={modelUrl}
+                    modelLabel={customMaleModel ? `自定义男性模型${customMaleModel.name ? ` · ${customMaleModel.name}` : ''}` : undefined}
+                    morph={!customMaleModel}
+                  />
+                  {customMaleModel && (
+                    <div className="body-model-actions">
+                      <button className="btn ghost sm" disabled={modelBusy} onClick={() => modelInput.current?.click()}><Icon name="upload" size={13} /> {modelBusy ? '上传中…' : '更换模型'}</button>
+                      <button className="btn ghost sm" disabled={modelBusy} onClick={removeModel}><Icon name="trash" size={13} /> 删除模型</button>
+                    </div>
+                  )}
+                </>
+              )}
+              <input ref={modelInput} type="file" accept=".glb,.bin" hidden onChange={(e) => uploadModel(e.target.files?.[0])} />
             </div>
             <div className="stack" style={{ gap: 16 }}>
               <div className="row" style={{ gap: 16, alignItems: 'center' }}>
@@ -554,16 +665,19 @@ export function Body() {
           <div className="card-head">
             <div>
               <div className="card-title">训练节律环</div>
-              <div className="card-sub">外圈每段是一周，从 12 周前顺时针到本周；弧长满格即达到每周 3 天目标</div>
+              <div className="card-sub">外圈每段是一周，从 12 周前顺时针到本周；弧长满格即达到每周 {weeklyGoal} 天目标</div>
             </div>
-            <div className="legend-scale">
-              <i style={{ background: '#e8e5e0' }} /><i style={{ background: '#2f8c78' }} /><i style={{ background: '#cba258' }} />
-              <span>0 · 1–2 · 3+ 天</span>
+            <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+              <div className="legend-scale">
+                <i style={{ background: '#e8e5e0' }} /><i style={{ background: '#2f8c78' }} /><i style={{ background: '#cba258' }} />
+                <span>{weeklyGoal > 1 ? `0 · 1–${weeklyGoal - 1} · ${weeklyGoal}+ 天` : `0 · ${weeklyGoal}+ 天`}</span>
+              </div>
+              <button className="btn ghost sm" onClick={openGoal}><Icon name="target" size={13} /> 每周目标 {weeklyGoal} 天</button>
             </div>
           </div>
           <div className="row" style={{ gap: 28, alignItems: 'flex-start', flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: 300 }}>
-              <TrainingRhythm weekly={fitness?.weekly || []} heat={fitness?.heat || []} />
+              <TrainingRhythm weekly={fitness?.weekly || []} heat={fitness?.heat || []} goal={weeklyGoal} />
             </div>
             <div className="stack" style={{ flex: '0 0 auto', minWidth: 150, gap: 12, paddingTop: 4 }}>
               {[
@@ -657,13 +771,20 @@ export function Body() {
       <Modal
         open={profileOpen}
         title="编辑个人档案"
-        sub="身高会影响 BMI 与围度比例的计算。"
+        sub="身高会影响 BMI 与围度比例的计算；性别决定健身页 3D 模型与健康页经期记录的显示。"
         onClose={() => setProfileOpen(false)}
         footer={<><button className="btn" onClick={() => setProfileOpen(false)}>取消</button><button className="btn primary" onClick={saveProfile}>保存</button></>}
       >
         <div className="form-grid">
           <div className="field"><label>姓名</label><input className="input" value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} /></div>
           <div className="field"><label>生日</label><input className="input" type="date" value={profileForm.birthday} onChange={(e) => setProfileForm({ ...profileForm, birthday: e.target.value })} />{profile.age != null ? <span style={{ fontSize: 12, color: 'var(--muted, #888)' }}>当前 {profile.age} 岁（由生日推算）</span> : null}</div>
+          <div className="field"><label>性别</label>
+            <select className="select" value={profileForm.gender} onChange={(e) => setProfileForm({ ...profileForm, gender: e.target.value })}>
+              <option value="">保密</option>
+              <option value="female">女</option>
+              <option value="male">男</option>
+            </select>
+          </div>
           <div className="field full"><label>身高（cm）</label><input className="input" type="number" value={profileForm.height} onChange={(e) => setProfileForm({ ...profileForm, height: e.target.value })} /></div>
         </div>
       </Modal>
@@ -727,6 +848,26 @@ export function Body() {
           <div className="field"><label>单位</label><input className="input" value={exerciseForm.unit} onChange={(e) => setExerciseForm({ ...exerciseForm, unit: e.target.value })} placeholder="kg / 单只 kg / kg 助力" /></div>
           <div className="field full"><label>水平标签</label><input className="input" value={exerciseForm.level} onChange={(e) => setExerciseForm({ ...exerciseForm, level: e.target.value })} placeholder="例如：新手进阶" /></div>
           <div className="field full"><label>说明</label><input className="input" value={exerciseForm.note} onChange={(e) => setExerciseForm({ ...exerciseForm, note: e.target.value })} /></div>
+        </div>
+      </Modal>
+
+      {/* 每周训练目标弹窗 */}
+      <Modal
+        open={goalOpen}
+        title="每周训练目标"
+        sub="设置每周想达到的训练天数，节律环弧长、达标判定与文案都会按它计算。"
+        onClose={() => setGoalOpen(false)}
+        footer={<><button className="btn" onClick={() => setGoalOpen(false)}>取消</button><button className="btn primary" onClick={saveGoal}>保存</button></>}
+      >
+        <div className="form-grid">
+          <div className="field full">
+            <label>每周目标天数</label>
+            <div className="chip-group">
+              {[1, 2, 3, 4, 5, 6, 7].map((day) => (
+                <button type="button" key={day} className={`chip ${goalForm === String(day) ? 'active' : ''}`} onClick={() => setGoalForm(String(day))}>{day} 天</button>
+              ))}
+            </div>
+          </div>
         </div>
       </Modal>
 

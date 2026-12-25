@@ -191,6 +191,7 @@ export function Health() {
   }
 
   const refresh = summaryReq.refresh;
+  const periodsVisible = data.periodsVisible !== false;
   const active = data.episodes.find((episode) => episode.status === 'active') || null;
   const latest = data.latest[metricType];
   const typeMetrics = data.metrics.filter((metric) => metric.type === metricType).slice(0, 10);
@@ -406,12 +407,12 @@ export function Health() {
       <PageHeader
         eyebrow="HEALTH · 健康"
         title="健康"
-        desc="记录生病过程、身体指标、体检检查与经期情况，观察恢复与趋势。"
+        desc={periodsVisible ? '记录生病过程、身体指标、体检检查与经期情况，观察恢复与趋势。' : '记录生病过程、身体指标与体检检查，观察恢复与趋势。'}
         actions={
           <>
             <button className="btn primary" onClick={() => openEpisode()}><Icon name="plus" size={14} /> 记录生病</button>
             <button className="btn ghost sm" onClick={() => openCheckup()}><Icon name="plus" size={13} /> 记录检查</button>
-            <button className="btn ghost sm" onClick={() => openPeriod()}><Icon name="plus" size={13} /> 记录经期</button>
+            {periodsVisible && <button className="btn ghost sm" onClick={() => openPeriod()}><Icon name="plus" size={13} /> 记录经期</button>}
             <button className="btn ghost sm" onClick={focusMetrics}><Icon name="plus" size={13} /> 记录指标</button>
           </>
         }
@@ -761,6 +762,8 @@ export function Health() {
       </div>
 
       {/* ---------------- 经期记录 ---------------- */}
+      {periodsVisible && (
+      <>
       <div className="section-head">
         <h2>经期记录</h2>
         <span className="tiny muted">{data.periodStats.count} 次记录</span>
@@ -905,6 +908,8 @@ export function Health() {
           </div>
         )}
       </div>
+      </>
+      )}
     </>
   );
 }

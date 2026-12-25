@@ -26,7 +26,7 @@
 - `server/ai/index.js` 编排单轮聊天。会话与消息在 `chat-sessions.js`，记忆指令与召回在 `memory.js`，聊天上下文在 `chat-context.js`。清空会话或删除当前消息时，尚未执行的模型动作取消。
 - `settings.js` 校验通道设置，`status.js` 选择通道并保存本次探测使用的配置，`model.js` 和 `providers.js` 统一模型请求及输出预算。探测结果只供对应的配置使用，配置切换后旧的探测结果失效。状态 API 仅返回公开字段，密钥留在服务端。旅行定位位于 `location.js`。本地模型不可用时，聊天仍可由 `offline.js` 处理常见问答与回执。
 - `entry-parser.js` 拆分多条录入、保留日期和明细字段，单独标记未识别的片段。余额更新、转入和身体数据走本地解析，账目录入只产出余额快照与转入动作，不再生成消费明细。明确的历史账目查询按余额快照与转入按月推算日常消费，不区分分类。共享扣款、金额含外币或区间时不执行写入。财务服务拒绝不存在的资金账户和无效的转入。`record-target.js` 根据用户原句验证修改和删除的目标，拒绝仅由模型指定的歧义记录。`record-patch.js` 校验模型修改的字段与新值。`write-intent.js` 检查写入意图，`actions.js` 和 `business-actions.js` 将解析后的动作映射到业务服务，`execute-batch.js` 汇总结果并在落盘后返回业务回执。新增录入类型应同步维护动作定义、意图判断、离线解析、业务校验及回归检查。
-- `analysis-data.js` 定义各板块允许提供给分析模型的事实。新增分析板块应输出稳定的事实 ID、时间范围和实际数据。模型生成在 `analysis.js`，检查结构、引用 ID、结论中的数字和推理期间统计变化。`finance-claims.js` 校验日常消费、预算、余额和转入等财务指标与金额是否正确对应。单项目标的状态和进度直接读档案，模型仅选择当前状态允许的行动策略。分析 API 为 `POST /api/ai/analysis/:section`，请求体为 `{ mode: "rules" | "model" }`。单个职业目标使用 `career-goal` 并传入 `subjectId`。两种模式都只读。
+- `analysis-data.js` 定义各板块允许提供给分析模型的事实。新增分析板块应输出稳定的事实 ID、时间范围和实际数据。模型生成在 `analysis.js`，检查结构、引用 ID、结论中的数字和推理期间统计变化。`finance-claims.js` 校验日常消费、预算、余额和转入等财务指标与金额是否正确对应。单项目标的状态和进度直接读档案，模型仅选择当前状态允许的行动策略。健康板块的经期事实跟随 `healthSummary().periodsVisible`，男性档案下不输出。分析 API 为 `POST /api/ai/analysis/:section`，请求体为 `{ mode: "rules" | "model" }`。单个职业目标使用 `career-goal` 并传入 `subjectId`。两种模式都只读。
 - `services/career-review.js` 负责职业五维重评。结果单独保存于 `careerReview`，输入变化时标为过期。前端「规则参考」使用原有业务公式。
 
 保留 API 现有协议。每次聊天发送使用独立的 `requestId`。推理期间，待处理消息只存在内存。用户消息、业务动作、回复和重放指针在同一次落盘提交。重试同一编号时，已提交的请求返回原回执，保存失败的请求重新处理。聊天继续采用 SSE 的 `start`、`meta`、`token`、`action`、`done`、`error`。个人记录的自由文本和模型结果均按数据处理。分析路由的 POST 用于发起计算，前端请求使用 `{ notify: false }`，因此不会触发业务写入刷新事件。
@@ -58,6 +58,8 @@
 - `data-version.js` 管理 `lifeOsSchemaVersion`。旧文件视为版本 0，版本 1 仅增加标记，后续真实写入时才持久化。今后数据结构改变时，按版本升级、保留未知旧字段，并在读入时拒绝高于当前支持版本的数据。
 - 集成测试必须在导入服务之前设置隔离数据目录。常规测试只使用临时样本和不含真实信息的测试夹具，不对真实档案或标准数据目录执行写入。需要核验原数据时仅对文件做哈希。
 - 改动持久化结构时兼容旧字段和未知字段，明确区分无文件和损坏文件。金钱为余额台账：`balanceSnapshots` 存「日期 + 余额」快照，`transfers` 存储蓄转入日常的极简记录，预算存于设置的 `budgets`；旧库缺少这些集合时由 `services/finance-migration.js` 在读入时生成初始快照与转入，旧 `transactions` 集合保留不动，供旧接口、自动续费和爱好联动继续使用。分析服务保持只读。应用启动、运行中及财务接口读取前会同步已到期的逐月流水。按模板和月份避免重复生成，使用计费进度检查点保留删除结果。普通同步写入路由使用 `writeJSON`，由 `transact` 在返回成功前完成落盘。异步推理在等待完成后开启同步提交。附件通过 `file-commit.js` 写入新文件或登记清理动作，失败时撤回数据并清理本次暂存文件，成功后清理旧附件。同一数据目录由一个服务进程管理。测试写入失败、部分成功和重试时检查 JSON 与附件是否保持一致。
+- 健身每周训练目标存于 `settings.fitnessDefaults.weeklyGoal`（1–7 天，默认 3，旧数据缺失回退 3），`fitnessOverview()` 返回 `weeklyGoal` 供节律环达标判定，更新走 `PUT /api/fitness/goal`，与 `/fitness/defaults`（组次）共用同一设置块。男性 3D 模型上传的 `.glb` / LifeOS `.bin` 文件保存在数据目录 `body-models/`，索引存于 `profile.bodyModels`（仅内部使用，`exposedProfile()` 不返回）；`server/services/body-models.js` 校验文件头、顶点数上限（65535）与不超过 20MB，`PUT /api/body/model`、`GET /api/body/model/:gender`、`DELETE /api/body/model/:gender` 提供存取删，`bodySummary()` 的 `models` 字段只暴露版本、格式与原始文件名。
+- 健康 `healthSummary()` 按 `profile.gender === 'male'` 返回 `periodsVisible: false`，并把经期列表与统计置空；原始 `healthPeriods` 记录保留在数据文件，切回女性或保密后恢复显示。前端健康页与 AI 健康分析都跟随该字段隐藏经期内容。
 - 执行 `npm ci` 和 `npm --prefix client ci` 安装依赖，然后运行 `npm run check`。检查包含后端语法、静态检查、TypeScript 和生产构建、Node.js 测试。HTTP 测试使用回环地址上的临时端口。
 - 已安装本地模型依赖时运行 `node scripts/check-local-ai.mjs`。脚本会后台启动一个隔离的本地推理进程，用虚构数据检查模型识别、分析、问答、录入和记忆，结束时清理进程和临时目录。
 - UI 验收使用虚构数据。用户要求后台开发时，禁止自动打开桌面或可见浏览器窗口。

@@ -102,14 +102,14 @@ function fitness() {
 }
 
 function health() {
-  const { stats, metrics, periodStats } = healthSummary();
+  const { stats, metrics, periodStats, periodsVisible } = healthSummary();
   return {
     period: '已有健康记录',
     facts: [
       fact('episodes', '健康事件', `登记 ${stats.episodeCount} 次，进行中 ${stats.activeCount} 次`),
       fact('metrics', '指标记录', `${metrics.length} 条，按页面规则提示需关注的最新指标类型 ${stats.anomalyCount} 种`),
       fact('checkups', '体检与复查', `登记 ${stats.checkupCount} 次，下一次已登记复查日期 ${stats.nextCheckup?.nextDate || '暂无'}`),
-      fact('cycles', '经期记录', `${periodStats.count} 次，已有平均周期 ${periodStats.avgCycle ? periodStats.avgCycle + ' 天' : '暂无'}`),
+      ...(periodsVisible ? [fact('cycles', '经期记录', `${periodStats.count} 次，已有平均周期 ${periodStats.avgCycle ? periodStats.avgCycle + ' 天' : '暂无'}`)] : []),
     ],
     summary: `已登记 ${stats.episodeCount} 次健康事件和 ${metrics.length} 条指标记录，${stats.activeCount} 次健康事件仍在进行中。`,
     limitation: '仅汇总记录状态和统计覆盖，无法据此判断病因或用药。',

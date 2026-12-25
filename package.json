@@ -1,0 +1,30 @@
+{
+  "name": "life-os",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal life operating system: finance, body, hobbies, local AI.",
+  "scripts": {
+    "dev": "concurrently -k -n SERVER,WEB -c cyan,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "node --watch server/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "dev:ai": "node tools/llm/server.mjs",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js",
+    "llm": "node tools/llm/server.mjs",
+    "client": "node tools/launcher/client.mjs",
+    "client:install": "node tools/launcher/install.js",
+    "setup:ai": "node scripts/setup-ai.js",
+    "mobile": "node scripts/setup-mobile.mjs",
+    "data": "node scripts/manage-data.mjs",
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check-syntax.mjs && npm run lint && npm run build && npm test",
+    "lint": "node client/node_modules/oxlint/bin/oxlint client/src client/mobile server tests scripts/check-syntax.mjs scripts/setup-mobile.mjs"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.6"
+  }
+}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d1b35">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <link rel="stylesheet" href="/styles.css">
+    <title>LifeOS</title>
+  </head>
+  <body>
+    <main>
+      <header class="page-head">
+        <div class="identity">
+          <div class="profile-avatar" aria-hidden="true">
+            <span id="avatar-initial">L</span>
+            <img id="profile-avatar" alt="" hidden>
+          </div>
+          <h1 id="greeting">你好</h1>
+        </div>
+        <div class="clock">
+          <time id="current-time"></time>
+          <time id="current-date"></time>
+        </div>
+      </header>
+
+      <details class="panel memo" aria-labelledby="memo-title">
+        <summary>
+          <span class="memo-head">
+            <h2 id="memo-title">备忘录</h2>
+            <span id="memo-count" class="memo-count"></span>
+          </span>
+        </summary>
+        <div class="memo-input">
+          <textarea id="memo-text" placeholder="随手记一笔备忘…仅保存在本机，不会同步到电脑" rows="2"></textarea>
+          <button id="memo-add" type="button">记下</button>
+        </div>
+        <ul id="memo-list" class="memo-list"></ul>
+      </details>
+
+      <nav class="panel intake-menu" aria-label="录入菜单">
+        <div class="section-head">
+          <h2>录入</h2>
+          <button id="menu-toggle" type="button" aria-label="切换全部录入菜单" aria-controls="all-menu" aria-expanded="false"></button>
+        </div>
+        <div id="quick-menu" class="menu-grid"></div>
+        <div id="all-menu" hidden></div>
+      </nav>
+
+      <section class="panel panel--dark" aria-labelledby="form-title">
+        <h2 id="form-title" tabindex="-1">余额/转入</h2>
+        <form id="record-form" method="post" autocomplete="off">
+          <select id="kind" name="intakeType" hidden aria-hidden="true">
+            <optgroup label="日常">
+              <option value="finance">余额/转入</option>
+              <option value="diary">日记</option>
+              <option value="body">体重</option>
+              <option value="workout">训练</option>
+              <option value="trip">旅行</option>
+              <option value="media" data-short="书影音">新增书影音</option>
+              <option value="quick" data-short="速记" selected>自然语言速记</option>
+            </optgroup>
+            <optgroup label="关系">
+              <option value="relationship-event" data-short="事件">记录关系事件</option>
+              <option value="relationship-mood" data-short="情绪">记录关系情绪</option>
+            </optgroup>
+            <optgroup label="健康">
+              <option value="health-episode" data-short="生病">记录生病</option>
+              <option value="health-metric" data-short="指标">记录健康指标</option>
+              <option value="health-checkup" data-short="体检">记录体检与检查</option>
+              <option value="health-period" data-short="经期">记录经期</option>
+            </optgroup>
+            <optgroup label="爱好">
+              <option value="hobby-log" data-short="记录活动">记录爱好活动</option>
+              <option value="hobby">新增爱好</option>
+            </optgroup>
+            <optgroup label="职业">
+              <option value="career-challenge" data-short="挑战">记录目标挑战</option>
+            </optgroup>
+            <optgroup label="密码续费">
+              <option value="vault-account" data-short="账号密码">录入账号密码</option>
+              <option value="subscription" data-short="订阅">录入订阅</option>
+            </optgroup>
+          </select>
+          <label id="date-label" for="date">记录日期</label>
+          <input id="date" name="date" type="date" required>
+          <div id="fields"></div>
+          <div class="buttons">
+            <button id="save" type="submit" disabled>暂存</button>
+            <button id="cancel-edit" type="button" class="secondary" hidden>取消编辑</button>
+          </div>
+        </form>
+        <p id="protected-status" class="feedback" role="status"></p>
+        <p id="form-status" class="feedback" role="status"></p>
+      </section>
+
+      <details class="panel panel--dark" aria-labelledby="queue-title">
+        <summary>
+          <span class="section-head">
+            <h2 id="queue-title">同步记录</h2>
+            <button id="sync" type="button" class="secondary" disabled>同步</button>
+          </span>
+        </summary>
+        <p id="sync-status" class="feedback" role="status"></p>
+        <ul id="records"></ul>
+      </details>
+
+      <details class="panel" id="storage">
+        <summary>暂存管理</summary>
+        <p id="storage-usage" class="feedback" role="status"></p>
+        <button id="clear-receipts" type="button" class="secondary" disabled>清理已同步回执</button>
+        <p id="storage-status" class="feedback" role="status"></p>
+      </details>
+
+      <details id="pairing" class="panel">
+        <summary>配对</summary>
+        <form id="pair-form" method="post">
+          <label for="code">电脑端配对码</label>
+          <input id="code" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button type="submit">连接电脑</button>
+        </form>
+        <p id="pair-status" class="feedback" role="status"></p>
+        <p class="guide-link"><a href="/guide.html">连不上电脑？查看手机端联通指南 →</a></p>
+      </details>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

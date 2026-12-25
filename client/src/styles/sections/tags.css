@@ -1,0 +1,56 @@
+/* ------------------------------------------------------------
+   Tags / pills
+   ------------------------------------------------------------ */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.tag.emerald {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.tag.gold {
+  background: var(--primary-soft);
+  color: #006241;
+}
+.tag.rose {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+.tag.blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.tag.violet {
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+.tag.line {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--fs-label);
+  color: var(--ink-soft);
+  cursor: pointer;
+}

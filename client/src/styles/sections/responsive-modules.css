@@ -1,0 +1,301 @@
+/* ------------------------------------------------------------
+   Responsive · new modules
+   ------------------------------------------------------------ */
+@media (max-width: 1280px) {
+  .media-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1180px) {
+  .stat-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .diary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .career-hero {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "identity"
+      "summary"
+      "resume";
+    gap: 16px;
+  }
+
+  .career-insight {
+    position: static;
+  }
+
+  .trip-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .trip-side {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .region-card {
+    grid-column: 1 / -1;
+  }
+
+  .trip-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rpg-badges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .diary-hero {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .diary-hero-side {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-left: 0;
+    padding-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 22px;
+  }
+
+  .rpg-hero {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .rpg-level {
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+    padding: 14px 18px;
+    justify-content: flex-start;
+  }
+
+  .rpg-level-num {
+    font-size: 32px;
+  }
+
+  .rpg-year-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .trip-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sub-row {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .diary-grid,
+  .trip-grid,
+  .media-grid,
+  .rpg-badges,
+  .cred-files,
+  .skill-grid,
+  .rpg-year-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .cred-files,
+  .rpg-year-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-strip .stat-cell {
+    padding: 14px;
+  }
+
+  .diary-hero {
+    padding: 22px 20px;
+  }
+
+  .diary-hero-side {
+    grid-template-columns: 1fr;
+  }
+
+  .diary-count {
+    margin-left: 0;
+  }
+
+  .diary-search {
+    flex: 1 1 100%;
+  }
+
+  .sub-table {
+    padding: 6px 14px;
+  }
+
+  .sub-row {
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    padding: 14px 0;
+  }
+
+  .sub-head {
+    display: none;
+  }
+
+  .sub-main {
+    grid-column: 1;
+  }
+
+  .sub-account {
+    grid-column: 1;
+  }
+
+  .sub-amount {
+    grid-column: 2;
+    grid-row: 1;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .sub-date {
+    display: none;
+  }
+
+  .sub-expire {
+    grid-column: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sub-row .row-actions {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    align-self: center;
+  }
+
+  .career-hero {
+    padding: 20px;
+  }
+
+  .career-avatar {
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
+  }
+
+  .career-avatar-fallback {
+    font-size: 22.5px;
+  }
+
+  .career-name {
+    font-size: 22.5px;
+  }
+
+  .career-node-head {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .trip-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trip-videos {
+    grid-template-columns: 1fr;
+  }
+
+  .trip-cover-editor {
+    grid-template-columns: 1fr;
+  }
+
+  .trip-cover-editor > img,
+  .trip-cover-empty {
+    height: 160px;
+  }
+
+  .media-form-top {
+    flex-direction: column;
+  }
+
+  .media-cover-picker {
+    width: 100%;
+    height: 140px;
+    flex: none;
+  }
+
+  .media-detail-head {
+    flex-direction: column;
+  }
+
+  .media-detail-head .media-cover {
+    width: 100%;
+    height: 160px;
+    flex: none;
+  }
+
+  .rpg-hero {
+    padding: 22px 20px;
+  }
+
+  .rpg-hero-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rpg-hero-row > div:last-child {
+    text-align: left !important;
+  }
+
+  .rpg-progress-label {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .rpg-highlight-date {
+    flex: 0 0 72px;
+  }
+
+  .cred-detail-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .map-legend {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+.brand .avatar {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
+}
+
+.tab {
+  flex: 0 0 68px;
+  min-height: 54px;
+}

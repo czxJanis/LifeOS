@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#192947">
+<title>手机端联通指南 · Life OS</title>
+<style>
+  :root{
+    --ink:#1b2433; --muted:#5b6678; --line:#e6e2d8; --bg:#f5f3ee; --card:#ffffff;
+    --brand:#192947; --brand-2:#3a5a8c; --accent:#b08d57; --ok:#2f7d4f; --warn:#b3541e; --bad:#b3413b;
+    --code-bg:#f0ede4; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px; margin:0 auto; padding:28px 20px 80px}
+  .hero{
+    background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);
+    color:#fff; border-radius:var(--radius); padding:30px 26px; margin-bottom:22px;
+    box-shadow:0 10px 30px rgba(25,41,71,.18);
+  }
+  .hero h1{margin:0 0 6px; font-size:24px; letter-spacing:.5px}
+  .hero p{margin:0; opacity:.86; font-size:14px}
+  .back{display:inline-block; margin-bottom:14px; color:var(--brand-2); text-decoration:none; font-size:14px}
+  .back:hover{text-decoration:underline}
+  .toc{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 20px; margin-bottom:22px}
+  .toc h2{margin:0 0 10px; font-size:15px; color:var(--muted); font-weight:600; letter-spacing:.3px}
+  .toc ol{margin:0; padding-left:20px}
+  .toc li{margin:3px 0}
+  .toc a{color:var(--brand-2); text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  section{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:22px 24px; margin-bottom:18px}
+  h2{font-size:19px; margin:0 0 12px; color:var(--brand); padding-bottom:8px; border-bottom:1px solid var(--line)}
+  h3{font-size:16px; margin:18px 0 8px; color:var(--ink)}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0; padding-left:22px}
+  li{margin:4px 0}
+  code{background:var(--code-bg); padding:2px 6px; border-radius:5px; font-size:13.5px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  pre{background:#1b2433; color:#e8e4d8; padding:14px 16px; border-radius:10px; overflow-x:auto; font-size:13px; line-height:1.6}
+  pre code{background:none; padding:0; color:inherit}
+  a{color:var(--brand-2)}
+  .callout{border-radius:10px; padding:12px 16px; margin:12px 0; font-size:14.5px}
+  .callout strong{display:block; margin-bottom:2px}
+  .ok{background:#eaf6ef; border-left:4px solid var(--ok)}
+  .warn{background:#fdf0e6; border-left:4px solid var(--warn)}
+  .bad{background:#fbeae9; border-left:4px solid var(--bad)}
+  .check{list-style:none; padding-left:0}
+  .check li{padding-left:26px; position:relative; margin:6px 0}
+  .check li::before{content:""; position:absolute; left:0; top:7px; width:14px; height:14px; border-radius:50%; border:2px solid var(--muted)}
+  .check li.good::before{background:var(--ok); border-color:var(--ok)}
+  .check li.good::after{content:"✓"; position:absolute; left:2px; top:1px; color:#fff; font-size:11px; font-weight:bold}
+  .check li.bad::before{background:var(--bad); border-color:var(--bad)}
+  .check li.bad::after{content:"✕"; position:absolute; left:3px; top:0; color:#fff; font-size:11px; font-weight:bold}
+  .footer{text-align:center; color:var(--muted); font-size:12.5px; margin-top:30px}
+  @media (max-width:560px){
+    .wrap{padding:18px 14px 60px}
+    .hero{padding:22px 18px}
+    section{padding:18px 16px}
+    h2{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← 返回 Life OS</a>
+
+  <div class="hero">
+    <h1>手机端联通指南</h1>
+    <p>让手机与桌面 Life OS 在同一局域网内配对、同步、离线录入。</p>
+  </div>
+
+  <nav class="toc" aria-label="目录">
+    <h2>目录</h2>
+    <ol>
+      <li><a href="#prep">配置前准备</a></li>
+      <li><a href="#setup">生成证书与配对码</a></li>
+      <li><a href="#cert">安装并信任 CA 证书（关键）</a></li>
+      <li><a href="#access">手机访问并添加到主屏幕</a></li>
+      <li><a href="#pair">配对</a></li>
+      <li><a href="#verify">验证联通是否成功</a></li>
+      <li><a href="#daily">日常使用</a></li>
+      <li><a href="#trouble">常见问题排查</a></li>
+      <li><a href="#notes">注意事项</a></li>
+      <li><a href="#cmd">命令速查</a></li>
+    </ol>
+  </nav>
+
+  <section id="prep">
+    <h2>一、配置前准备</h2>
+    <h3>1. 记下电脑的局域网 IPv4 地址</h3>
+    <p>在 PowerShell 运行 <code>ipconfig</code>，找到与手机连接同一个 Wi-Fi 的「无线局域网适配器 WLAN」或「以太网适配器」，记下其 IPv4 地址，例如 <code>192.168.1.4</code>。</p>
+    <div class="callout warn"><strong>建议</strong>在路由器里为这台电脑绑定该 IP。手机记住的地址包含 IP 和端口，任一项改变都会产生独立的浏览器存储；变更前务必先同步旧地址下的待同步记录。</div>
+    <h3>2. 确认 OpenSSL 可用</h3>
+    <p>运行 <code>openssl version</code>。能输出版本号即可继续。若提示找不到命令但装了 Git for Windows，可设置：</p>
+    <pre><code>$env:LIFE_OS_OPENSSL = "C:\Program Files\Git\usr\bin\openssl.exe"</code></pre>
+    <p>换成你机器上实际的 <code>openssl.exe</code> 路径（Anaconda 等也自带，如 <code>F:\Anaconda3\Library\bin\openssl.exe</code>）。</p>
+  </section>
+
+  <section id="setup">
+    <h2>二、生成证书与配对码</h2>
+    <p>确保 LifeOS 已<strong>正常停止</strong>。在 LifeOS 安装目录执行：</p>
+    <pre><code>.\runtime\node.exe scripts\setup-mobile.mjs setup 192.168.1.4</code></pre>
+    <p>把 <code>192.168.1.4</code> 换成查到的地址。默认端口 <code>5443</code>，自定义端口在 IP 后追加，如 <code>setup 192.168.1.4 8443</code>。</p>
+    <p>命令输出三样：手机地址、配对码、CA 证书路径。以后查询用 <code>.\runtime\node.exe scripts\setup-mobile.mjs info</code>，不会轮换。</p>
+    <div class="callout warn"><strong>注意</strong>再次运行 <code>setup</code> 会轮换证书和配对码，已配对的手机需重新装新证书并配对。</div>
+  </section>
+
+  <section id="cert">
+    <h2>三、安装并信任 CA 证书（最关键）</h2>
+    <p>电脑端生成的是<strong>自签名证书</strong>，手机系统默认不信任。必须把 <code>LifeOS-Mobile-CA.cer</code> 安装为受信任的 CA 证书，否则会报 SSL 错误、连不上电脑。</p>
+    <p>证书在数据目录的 <code>.runtime\mobile\&lt;generation&gt;\LifeOS-Mobile-CA.cer</code>，可用 <code>info</code> 命令查到路径。只传这一个 <code>.cer</code> 文件到手机。</p>
+
+    <h3>证书是否安装正确？看这里</h3>
+    <p>手机浏览器访问 <code>https://&lt;电脑IP&gt;:5443</code> 时：</p>
+    <ul class="check">
+      <li class="good"><strong>正确</strong>：页面直接打开，地址栏显示锁图标，没有红色警告。</li>
+      <li class="bad"><strong>错误</strong>：弹出「您的连接不是私密连接 / 证书无效」。</li>
+    </ul>
+    <div class="callout bad"><strong>切勿绕过警告</strong>如果弹出警告，<strong>不要</strong>点「继续前往不安全的网站」。绕过警告虽能看到页面，但浏览器会把该站点标记为「证书错误」状态，导致 Service Worker 无法注册、<code>fetch</code> 失败，最终表现为「连不上电脑」。出现警告说明证书未被正确信任，请回到安装步骤检查。</div>
+
+    <h3>Android</h3>
+    <ol>
+      <li>用微信 / QQ / 数据线等可信方式，把 <code>LifeOS-Mobile-CA.cer</code> 发到手机。</li>
+      <li><strong>不要</strong>直接在文件管理器 / 微信里点开 <code>.cer</code> 文件安装——荣耀、华为等系统会默认把它装成「WLAN 证书」，浏览器不认 HTTPS。请从系统设置进入：<strong>设置 → 安全 → 加密与凭据 → 安装证书</strong>，选择 <strong>CA 证书</strong>（⚠️ 不要选「WLAN 证书」，也不要选「VPN 和应用用户证书」），再浏览文件选中 <code>LifeOS-Mobile-CA.cer</code>。</li>
+      <li>安装后进 <strong>设置 → 安全 → 加密与凭据 → 受信任的凭据</strong>，切到「<strong>用户</strong>」标签，确认看到 <strong><code>LifeOS Mobile Local CA</code></strong>。</li>
+      <li>如果只在「用户凭据」里看到 <code>LifeOS</code>（标注「用于 WLAN」），说明装错了类型——删掉它，回到第 2 步用「CA 证书」重装。在「受信任的凭据 → 用户」里看不到 <code>LifeOS Mobile Local CA</code>，也说明没装成功。</li>
+    </ol>
+    <p>各品牌菜单名略有差异，可在设置顶部搜索「安装证书」或「受信任的凭据」。</p>
+
+    <h3>iPhone / iPad</h3>
+    <ol>
+      <li>把 <code>LifeOS-Mobile-CA.cer</code> 传到手机（隔空投送、邮件、文件等），点开后按提示安装描述文件。</li>
+      <li>到 <strong>设置 → 通用 → 关于本机 → 证书信任设置</strong>，开启对 <code>LifeOS Mobile Local CA</code> 的完全信任。</li>
+    </ol>
+  </section>
+
+  <section id="access">
+    <h2>四、手机访问并添加到主屏幕</h2>
+    <ol>
+      <li>电脑上<strong>正常启动 LifeOS</strong>（双击桌面图标，或运行 <code>Start-LifeOS.cmd</code>）。</li>
+      <li>手机连到<strong>同一个 Wi-Fi</strong>，用 <strong>Chrome 或 Edge</strong> 打开 <code>https://192.168.1.4:5443</code>（iPhone 用 Safari）。</li>
+      <li>确认地址栏是<strong>锁图标、无警告</strong>后，在浏览器菜单选「添加到主屏幕」或「安装应用」。</li>
+      <li>从主屏幕图标打开应用。</li>
+    </ol>
+    <div class="callout warn"><strong>系统浏览器打不开 / 白屏？</strong>荣耀、华为等自带浏览器的「安全浏览 / 恶意网址拦截」会把该站点标记为风险，阻止页面加载和离线缓存（Service Worker）注册，且通常无法手动关闭。请改用 <strong>Chrome 或 Edge</strong> 打开。</div>
+    <div class="callout warn"><strong>「添加到主屏幕」点了没反应？</strong>多半是浏览器没有「创建桌面快捷方式」权限，或桌面开启了「锁定布局」。到 <strong>设置 → 应用 → 应用管理 → 该浏览器 → 权限</strong>，允许「主屏幕 / 创建桌面快捷方式」；再到 <strong>设置 → 桌面和壁纸 → 桌面设置</strong>，关闭「锁定布局」，然后重试。</div>
+    <div class="callout warn"><strong>连接超时？</strong>确认电脑已启动且未休眠、IP 正确、手机 Wi-Fi 允许设备互访（避开「访客网络」），再检查 Windows 防火墙是否放行所用端口（默认 5443）的<strong>专用网络</strong>入站 TCP。无需公网端口转发。</div>
+  </section>
+
+  <section id="pair">
+    <h2>五、配对</h2>
+    <ol>
+      <li>在手机端页面底部展开「<strong>配对</strong>」。</li>
+      <li>输入电脑端生成的<strong>配对码</strong>（22 位），点「连接电脑」。</li>
+      <li>显示「已配对」即成功。主屏幕应用若再次要求配对，重新输入即可。</li>
+    </ol>
+    <p>配对后点「<strong>同步</strong>」可更新头像、姓名和录入选项。</p>
+  </section>
+
+  <section id="verify">
+    <h2>六、验证联通是否成功</h2>
+    <ol>
+      <li>在手机上试录一笔（例如记一笔账），点「暂存」。</li>
+      <li>点「同步」，状态变为「<strong>已同步</strong>」。</li>
+      <li>打开电脑桌面 LifeOS，确认该记录出现在对应板块。</li>
+    </ol>
+    <p>满足以上三点，说明手机端与电脑已完全联通。</p>
+  </section>
+
+  <section id="daily">
+    <h2>七、日常使用</h2>
+    <ul>
+      <li><strong>离线录入</strong>：出门或电脑关机时，用主屏幕图标照常录入，记录显示「待同步」。</li>
+      <li><strong>回家同步</strong>：启动 LifeOS，手机连回同一 Wi-Fi，打开录入页或点「同步」，电脑确认写入后变为「已同步」。</li>
+      <li><strong>需要修改</strong>：显示「需要修改」时，打开草稿查看原因，保存后再次同步。</li>
+      <li><strong>未确认的记录</strong>：提示「未确认的记录已保留」时，先检查电脑和 Wi-Fi，恢复后点「同步」，原草稿继续重试。</li>
+      <li><strong>删除草稿</strong>：录入可能已到达电脑时，删除会提示先核对桌面记录。</li>
+    </ul>
+    <p>支持录入：余额/转入、日记、体重、训练、旅行（可附照片）、书影音、速记、关系事件/情绪、健康（生病/指标/体检/经期）、爱好活动、账号密码、订阅等。点首页「全部」展开所有类型。</p>
+  </section>
+
+  <section id="trouble">
+    <h2>八、常见问题排查</h2>
+    <h3>1. 手机能打开页面，但配对提示「连不上电脑」</h3>
+    <p>最常见原因：<strong>证书没有被正确信任，是绕过警告打开的页面。</strong></p>
+    <p>表现：页面能显示，但出现 <code>Failed to register a ServiceWorker ... An SSL certificate error occurred</code>，配对也失败。</p>
+    <p>解决：</p>
+    <ol>
+      <li>清除该站点数据：设置 → 隐私和安全 → 清除浏览数据（勾选 Cookie、站点数据与缓存），或在「站点设置」找到 <code>192.168.1.4</code> 清除并重置。</li>
+      <li>按「三、安装并信任 CA 证书」确认证书已出现在「受信任的凭据 → 用户」。</li>
+      <li>重新访问，确认地址栏是<strong>锁图标、无警告</strong>（不要点「继续前往」）。</li>
+      <li>再配对。</li>
+    </ol>
+    <h3>2. 手机完全打不开页面（连接超时 / 无法访问）</h3>
+    <ul>
+      <li>电脑是否已启动 LifeOS，且未休眠、未关机。</li>
+      <li>电脑 IP 是否还是配置时的地址（<code>ipconfig</code> 复查）。</li>
+      <li>手机和电脑是否同一 Wi-Fi，且该 Wi-Fi 允许设备互访（避开「访客网络」）。</li>
+      <li>Windows 防火墙是否放行 5443 端口的专用网络入站连接。</li>
+      <li>是否已安装并信任 CA 证书（未信任会显示警告而非超时；超时多半是网络/防火墙问题）。</li>
+    </ul>
+    <h3>3. 配对码不正确</h3>
+    <p>确认配对码与当前电脑端一致（22 位，区分大小写，无多余空格）。若重新运行过 <code>setup</code>，配对码会变更，需用新的。</p>
+    <h3>4. 换了 Wi-Fi 或电脑 IP 变了</h3>
+    <ol>
+      <li>先在旧地址下把待同步记录同步完。</li>
+      <li>电脑上重新运行 <code>setup &lt;新IP&gt;</code>，新证书传手机并信任，用新地址重新配对。</li>
+      <li>建议在路由器绑定电脑 IP，避免频繁变更。</li>
+    </ol>
+    <h3>5. 「暂存管理」占用空间大</h3>
+    <p>电脑确认保存后暂存照片会自动释放。「清理已同步回执」只清理已确认的历史回执，不影响待同步草稿。清理网页数据或卸载前，务必先完成所有待同步记录。</p>
+    <h3>6. 地址栏报 <code>NET::ERR_CERT_AUTHORITY_INVALID</code>（证书还是不受信任）</h3>
+    <p>通常是 CA 证书<strong>装成了「WLAN 证书」</strong>而非「CA 证书」。WLAN 证书只用于 Wi-Fi 认证，浏览器不会用来校验 HTTPS，所以仍报颁发机构不受信任。</p>
+    <ol>
+      <li>到 <strong>设置 → 安全 → 加密与凭据 → 用户凭据</strong>，删除标注「用于 WLAN」的 <code>LifeOS</code> / <code>LifeOS cer</code>（这些是装错的，没用）。</li>
+      <li>按「三、安装并信任 CA 证书 → Android」从系统设置里选 <strong>CA 证书</strong> 重新安装。</li>
+      <li>确认 <strong>受信任的凭据 → 用户</strong> 里出现 <code>LifeOS Mobile Local CA</code> 后，清除浏览器缓存再访问。</li>
+    </ol>
+    <h3>7. 系统浏览器（荣耀 / 华为等）打开是白屏或「风险网站」</h3>
+    <p>自带浏览器的「安全浏览 / 恶意网址拦截」会拦截该站点并阻止 Service Worker 注册，且往往没有关闭开关。改用 <strong>Chrome 或 Edge</strong> 打开即可。</p>
+    <h3>8. 浏览器菜单「添加到主屏幕 / 安装应用」点了没反应</h3>
+    <p>已确认地址栏是锁图标、证书受信任的前提下，多半是手机系统层面的限制：</p>
+    <ol>
+      <li><strong>浏览器缺快捷方式权限</strong>：设置 → 应用 → 应用管理 → 该浏览器 → 权限，允许「主屏幕 / 创建桌面快捷方式」。</li>
+      <li><strong>桌面锁定布局</strong>：设置 → 桌面和壁纸 → 桌面设置，关闭「锁定布局」，否则无法新增图标。</li>
+      <li>仍不行可换 Chrome 尝试，Chrome 对 PWA 安装的兼容性更稳。</li>
+    </ol>
+  </section>
+
+  <section id="notes">
+    <h2>九、注意事项</h2>
+    <ul>
+      <li><strong>证书有效期一年</strong>。到期、换 IP 或换电脑时，重新运行配置和配对流程。</li>
+      <li><strong>加密草稿迁移</strong>：健康、关系等加密草稿的同步密钥在数据目录的 <code>.runtime/mobile/vault-intake.pem</code>。续期证书会保留该密钥；换电脑、重装或迁移前，先确认手机加密草稿已同步。</li>
+      <li><strong>数据位置</strong>：手机端未同步的暂存只在原手机浏览器；正式记录与同步回执在电脑数据目录，可随备份保存。</li>
+      <li><strong>配对码安全</strong>：配对码等同于手机写入权限，只在可信设备上输入。</li>
+    </ul>
+  </section>
+
+  <section id="cmd">
+    <h2>十、命令速查</h2>
+    <pre><code># 生成 / 轮换证书与配对码（换 IP 或续期时）
+.\runtime\node.exe scripts\setup-mobile.mjs setup 192.168.1.4
+
+# 查看当前手机地址、配对码、证书路径（不轮换）
+.\runtime\node.exe scripts\setup-mobile.mjs info
+
+# 查看数据目录位置
+.\runtime\node.exe scripts\manage-data.mjs path</code></pre>
+    <p>源码目录下等价命令：<code>npm run mobile -- setup 192.168.1.4</code>、<code>npm run mobile -- info</code>、<code>npm run data -- path</code>。</p>
+  </section>
+
+  <div class="footer">Life OS · 手机端联通指南 · 数据始终留在你的电脑与手机上</div>
+</div>
+</body>
+</html>

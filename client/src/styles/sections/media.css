@@ -1,0 +1,225 @@
+/* ------------------------------------------------------------
+   Media · 读书 / 影音
+   ------------------------------------------------------------ */
+.media-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.media-toolbar .input {
+  margin-left: auto;
+}
+
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.media-card {
+  padding: 13px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.media-card:hover {
+  transform: translateY(-3px);
+  border-color: #ddd5c6;
+  box-shadow: 0 24px 44px -32px rgba(20, 23, 26, 0.5);
+}
+
+.media-cover {
+  position: relative;
+  height: 182px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f2f0eb;
+}
+
+.media-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.media-card:hover .media-cover img {
+  transform: scale(1.035);
+}
+
+.media-cover-fallback {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #a9946b;
+  background:
+    radial-gradient(220px 140px at 20% 0%, rgba(201, 168, 111, 0.22), transparent 65%),
+    linear-gradient(160deg, #fbf8f1, #f0ece2);
+}
+
+.media-cover-fallback span {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.media-kind-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: rgba(21, 24, 27, 0.82);
+  color: #f2f0eb;
+  backdrop-filter: blur(6px);
+}
+
+.media-body {
+  padding: 11px 3px 3px;
+}
+
+.media-body h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+.media-sub {
+  font-size: 12px;
+  color: var(--muted-2);
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.stars {
+  color: var(--primary);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.media-review {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 9px;
+}
+
+.media-gain {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #006241;
+  background: var(--primary-soft);
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-top: 8px;
+}
+
+.media-date {
+  font-size: 12px;
+  color: var(--muted-2);
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.media-detail-head {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.media-detail-head .media-cover {
+  width: 124px;
+  height: 176px;
+  flex: 0 0 124px;
+}
+
+.media-detail-meta {
+  font-size: 13px;
+  line-height: 1.95;
+  color: var(--ink-soft);
+}
+
+.media-detail-meta h3 {
+  font-size: 19.5px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  margin-bottom: 5px;
+}
+
+.media-block {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.media-block p {
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--ink-soft);
+  margin-top: 7px;
+  white-space: pre-wrap;
+}
+
+.media-block.gain {
+  background: linear-gradient(160deg, #fdf9f1, #fbf4e7);
+  border: 1px solid #eadfc7;
+  border-radius: 14px;
+  padding: 14px 16px;
+  border-top: 1px solid #eadfc7;
+}
+
+.media-form-top {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.media-cover-picker {
+  width: 128px;
+  height: 176px;
+  flex: 0 0 128px;
+  border: 1px dashed #d5cec0;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.media-cover-picker img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

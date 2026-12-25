@@ -1,0 +1,13 @@
+{
+  "name": "lifeos-llm",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Life OS 本地 AI 通道：llama.cpp + Qwen2.5，提供 OpenAI 兼容接口",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "node-llama-cpp": "^3.22.2"
+  }
+}

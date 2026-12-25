@@ -1,0 +1,283 @@
+/* ------------------------------------------------------------
+   Body page
+   ------------------------------------------------------------ */
+.body-hero {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 1.1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.figure-wrap {
+  position: relative;
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #fbf7ef 0%, #f1ede4 55%, #e9e3d7 100%);
+  border: 1px solid var(--line);
+  padding: 12px 6px 6px;
+  overflow: hidden;
+}
+
+.figure-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(26, 28, 31, 0.08) 0.6px, transparent 0.6px);
+  background-size: 13px 13px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.metric-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.metric-tag {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  min-width: 78px;
+}
+
+.metric-tag b {
+  font-size: 18.5px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.metric-tag b span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+  margin-left: 2px;
+}
+
+.metric-tag small {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.eval-box {
+  border-left: 2px solid var(--primary);
+  padding: 4px 0 4px 14px;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.score-ring {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+}
+
+.score-ring .num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 23.5px;
+  font-weight: 630;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-ring .num small {
+  font-size: 12px;
+  color: var(--muted);
+  display: block;
+  text-align: center;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.ex-card {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.ex-card:hover {
+  border-color: #ddd5c7;
+  background: var(--surface);
+}
+
+.ex-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.ex-weight {
+  font-size: 18.5px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.ex-weight span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+  margin-left: 3px;
+}
+
+.ex-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* 健身段位直接铺在固定的背景图上：用更深的字色 + 浅色描边提升可读性，不额外加底板 */
+.body-ranks .section-head h2 {
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9), 0 0 10px rgba(255, 255, 255, 0.65);
+}
+
+.body-ranks .tiny.muted {
+  color: rgba(0, 0, 0, 0.72);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.92), 0 0 10px rgba(255, 255, 255, 0.7);
+}
+
+/* 训练节律环：外圈 12 段对应 12 周，弧长 = 训练天数 / 3 天目标 */
+.rhythm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rhythm-ring {
+  position: relative;
+  width: 244px;
+  height: 244px;
+  margin: 2px auto 0;
+}
+
+.rhythm-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rhythm-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.rhythm-center-num {
+  font-size: 37px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rhythm-center-num em {
+  font-style: normal;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 3px;
+}
+
+.rhythm-center-label {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.rhythm-center-sub {
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(203, 162, 88, 0.14);
+  font-size: 12px;
+  font-weight: 650;
+  color: #a8843f;
+}
+
+.rhythm-caption {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.rhythm-week {
+  border-top: 1px solid var(--line-soft);
+  padding-top: 12px;
+}
+
+.rhythm-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.rhythm-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 0;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rhythm-day b {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: #a09b92;
+}
+
+.rhythm-day.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+}
+
+.rhythm-day.on b {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.rhythm-day.today {
+  box-shadow: inset 0 0 0 1.5px var(--gold);
+}
+
+.legend-scale {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.legend-scale i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: block;
+}

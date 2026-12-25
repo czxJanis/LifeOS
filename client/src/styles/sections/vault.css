@@ -1,0 +1,269 @@
+/* ------------------------------------------------------------
+   Vault · 密码与续费
+   ------------------------------------------------------------ */
+.vault-card {
+  padding: 18px;
+}
+
+.vault-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.vault-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.vault-icon.bank {
+  background: var(--primary-soft);
+  color: #006241;
+}
+
+.vault-kv-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.vault-kv-list > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--line-soft);
+  font-size: 12px;
+}
+
+.vault-kv-list > div:last-child {
+  border-bottom: 0;
+}
+
+.vault-kv-list span {
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  flex: 0 0 auto;
+}
+
+.vault-kv-list strong {
+  font-weight: 550;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.vault-secret {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  letter-spacing: 0.06em;
+}
+
+.vault-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.vault-cards.editable {
+  margin: 8px 0 0;
+}
+
+.vault-card-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.vault-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vault-card-thumb.staged {
+  border-style: dashed;
+  border-color: var(--primary);
+}
+
+.vault-card-del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1e3932;
+  transition: background 0.15s ease;
+}
+
+.vault-card-del:hover {
+  background: #00754a;
+}
+
+.vault-card-add {
+  aspect-ratio: 16 / 10;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.vault-card-add:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.sub-table {
+  padding: 10px 22px 6px;
+  overflow-x: auto;
+}
+
+.sub-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.4fr) minmax(140px, 1.2fr) 84px 92px minmax(120px, 1fr) 72px;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line-soft);
+  min-width: 640px;
+}
+
+.sub-row:last-child {
+  border-bottom: 0;
+}
+
+.sub-head {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 6px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sub-main,
+.sub-account,
+.sub-expire {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sub-main strong,
+.sub-account strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub-main .card-sub {
+  margin: 0;
+}
+
+.sub-account span {
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.sub-amount {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sub-year {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.sub-date {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sub-expire > span {
+  font-size: 12px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.sub-row .row-actions {
+  margin-top: 0;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+
+.pale-warn {
+  background: linear-gradient(160deg, #fdf9f1, #fbf3e5);
+  border-color: #eadfc7;
+}
+
+.warn-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px dashed #e5d9c2;
+  font-size: 13px;
+}
+
+.warn-row:last-child {
+  border-bottom: 0;
+}
+
+.warn-row strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.warn-row > span {
+  color: var(--muted);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

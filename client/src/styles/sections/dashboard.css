@@ -1,0 +1,115 @@
+/* ------------------------------------------------------------
+   Page-specific: dashboard
+   ------------------------------------------------------------ */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hero-greeting {
+  font-size: clamp(23px, 2.2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.hero-greeting em {
+  font-style: normal;
+  color: var(--primary);
+}
+
+.hero-meta {
+  font-size: 13.5px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+
+.quickask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.quickask .pill {
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.quickask .pill:hover {
+  border-color: #cfc7b8;
+  background: var(--surface);
+  transform: translateY(-1px);
+}
+
+.asset-total {
+  font-size: clamp(38px, 4.4vw, 48px);
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  font-variant-numeric: tabular-nums;
+  margin-top: 10px;
+}
+
+.asset-total .yen {
+  font-size: 0.52em;
+  font-weight: 500;
+  color: var(--muted);
+  margin-right: 6px;
+  letter-spacing: 0;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.account-row:last-child {
+  border-bottom: 0;
+}
+
+.account-row .name {
+  width: 68px;
+  font-size: 13.5px;
+  flex: 0 0 68px;
+}
+
+.account-row .bar {
+  flex: 1;
+}
+
+.account-row .val {
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+  min-width: 78px;
+  text-align: right;
+}
+
+.mini-heat {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.mini-heat i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: #edebe9;
+  display: block;
+}
+
+.mini-heat i.on {
+  background: var(--primary);
+}
+
+.mini-heat i.on2 {
+  background: #00754a;
+}

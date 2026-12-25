@@ -1,0 +1,507 @@
+/* ---------------- 关系图谱 ---------------- */
+.rel-hero {
+  display: flex;
+  gap: 28px;
+  align-items: stretch;
+}
+
+.rel-hero-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.rel-hero-count {
+  font-size: 46px;
+  font-weight: 700;
+  color: var(--house);
+  line-height: 1.1;
+  margin-top: 6px;
+}
+
+.rel-hero-count small {
+  font-size: 17.5px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.rel-hero-sub {
+  color: var(--muted);
+  font-size: 15.5px;
+  margin-top: 4px;
+}
+
+.rel-hero-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.rel-hero-side {
+  width: 300px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--line-soft);
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rel-bday-empty {
+  color: var(--muted);
+  font-size: 15.5px;
+  padding: 12px 0;
+}
+
+.rel-bday-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.rel-bday-row:hover {
+  background: var(--gold-soft);
+}
+
+.rel-bday-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--accent);
+}
+
+.rel-bday-dot.pet {
+  background: var(--gold);
+}
+
+.rel-bday-name {
+  font-weight: 600;
+  color: var(--ink);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rel-bday-when {
+  color: var(--muted);
+  font-size: 14.5px;
+  flex-shrink: 0;
+}
+
+/* 图谱 */
+.rel-graph-card {
+  padding: 10px 6px 4px;
+  margin-top: 20px;
+}
+
+.rel-graph {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.rel-ring {
+  fill: none;
+  stroke: var(--line);
+  stroke-dasharray: 3 6;
+}
+
+.rel-ring-label {
+  fill: var(--muted);
+  font-size: 12px;
+  text-anchor: middle;
+  letter-spacing: 2px;
+}
+
+.rel-edge path {
+  fill: none;
+  stroke: #b7ad97;
+  stroke-width: 1.6;
+  transition: stroke 0.15s, opacity 0.15s;
+}
+
+.rel-edge text {
+  fill: var(--muted);
+  font-size: 13px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+
+.rel-edge.active path {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
+
+.rel-edge.active text {
+  fill: var(--house);
+  font-weight: 600;
+}
+
+.rel-edge.dim {
+  opacity: 0.3;
+}
+
+.rel-center circle {
+  fill: var(--house);
+  stroke: var(--gold);
+  stroke-width: 2.5;
+}
+
+.rel-center text {
+  fill: #fff;
+  font-size: 17.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.rel-center .rel-center-initial { fill: #fff; font-size: 18px; font-weight: 700; text-anchor: middle; }
+.rel-center .rel-center-name { fill: var(--ink); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.rel-center .rel-center-age { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+
+.rel-node {
+  cursor: pointer;
+}
+
+.rel-node > circle:first-child {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 3;
+  transition: transform 0.15s;
+}
+
+.rel-node.pet > circle:first-child {
+  fill: var(--gold);
+}
+
+.rel-node:hover > circle:first-child,
+.rel-node.active > circle:first-child {
+  stroke: var(--house);
+  stroke-width: 3.5;
+}
+
+.rel-node-initial {
+  fill: #fff;
+  font-size: 17.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.rel-node-bday {
+  fill: var(--rose);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.rel-node-name {
+  fill: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+
+.rel-node-relation {
+  fill: var(--muted);
+  font-size: 12px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+
+/* 与“我”的辐射连线 */
+.rel-spoke {
+  stroke: rgba(183, 173, 151, 0.45);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+/* 名录 */
+.rel-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.rel-card {
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.rel-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.rel-card-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.rel-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 19.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rel-avatar.pet {
+  background: var(--gold);
+}
+
+.rel-card-top h3 {
+  margin: 0;
+  font-size: 18.5px;
+}
+
+.rel-card-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.rel-closeness {
+  color: var(--gold);
+  font-size: 14.5px;
+  letter-spacing: 1px;
+}
+
+.rel-card-foot {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 14.5px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.rel-card-note {
+  color: var(--muted);
+  font-size: 14.5px;
+  margin: 10px 0 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* 详情弹窗 */
+.rel-detail-note {
+  color: var(--ink);
+  background: var(--gold-soft);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin: 0 0 16px;
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+
+.rel-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rel-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+}
+
+.rel-detail-name {
+  font-weight: 600;
+}
+
+.rel-detail-note-sm {
+  color: var(--muted);
+  font-size: 14.5px;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rel-detail-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+
+/* 亲疏星级 */
+.rel-stars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rel-star {
+  border: none;
+  background: none;
+  font-size: 26px;
+  cursor: pointer;
+  color: var(--line);
+  padding: 0 2px;
+  line-height: 1;
+  transition: color 0.12s, transform 0.12s;
+}
+
+.rel-star:hover {
+  transform: scale(1.15);
+}
+
+.rel-star.active {
+  color: var(--gold);
+}
+
+.rel-stars-label {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+/* ---------------- 生日：公历 / 农历 ---------------- */
+.rel-bd-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.rel-lunar-bd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rel-lunar-bd .select {
+  flex: 1;
+  min-width: 90px;
+}
+
+.rel-leap-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ---------------- 大事记 ---------------- */
+.rel-milestone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rel-milestone {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.rel-milestone-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-top: 6px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(185, 151, 91, 0.18);
+}
+
+.rel-milestone-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rel-milestone-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rel-milestone-note {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ---------------- 情绪记录 ---------------- */
+.rel-mood-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rel-mood {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+}
+
+.rel-mood-intensity {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.rel-mood-trigger {
+  font-size: 14px;
+  color: var(--muted);
+  flex: 1;
+  min-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .rel-hero {
+    flex-direction: column;
+  }
+  .rel-hero-side {
+    width: auto;
+    border-left: none;
+    border-top: 1px solid var(--line-soft);
+    padding-left: 0;
+    padding-top: 16px;
+  }
+}

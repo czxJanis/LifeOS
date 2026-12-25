@@ -1,0 +1,76 @@
+/* ------------------------------------------------------------
+   Hobby
+   ------------------------------------------------------------ */
+.hobby-card {
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, #fff, #fbf9f4);
+  position: relative;
+  overflow: hidden;
+}
+
+.hobby-card::after {
+  content: "";
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  right: -60px;
+  top: -70px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 117, 74, 0.18), transparent 70%);
+}
+
+.hobby-name {
+  font-size: 19.5px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+
+.timeline {
+  position: relative;
+  padding-left: 20px;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--line);
+}
+
+.tl-item {
+  position: relative;
+  padding: 0 0 20px 12px;
+}
+
+.tl-item:last-child {
+  padding-bottom: 0;
+}
+
+.tl-item::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--primary);
+}
+
+.tl-date {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  margin-bottom: 5px;
+}
+
+.tl-title {
+  font-size: 14.5px;
+  font-weight: 550;
+}

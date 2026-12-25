@@ -1,0 +1,39 @@
+# ---- 绝不提交：个人数据与隐私 ----
+# 真实档案、附件、日志、加密保险库私钥、HTTPS 证书、配对配置
+data/
+*.lifeos.lock
+
+# ---- 绝不提交：本机大文件 ----
+# 内置 Node 运行时（用户自行安装 Node.js 24+）
+runtime/
+# 本地大模型权重（按 INSTALL.md 自行下载）
+models/
+*.gguf
+# 例外：前端自带的身材模型网格属于源码资产
+!client/public/models/
+!client/public/models/body.bin
+
+# ---- 依赖与构建产物 ----
+node_modules/
+client/dist/
+client/node_modules/
+
+# ---- 日志与临时文件 ----
+logs/
+*.log
+*.tmp
+*.out
+db.json.tmp
+npm-debug.log*
+
+# ---- 编辑器与系统 ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- 本机历史资料（不入库） ----
+REFACTOR.md
+PACKAGE-MANIFEST.json
+legacy-*.zip

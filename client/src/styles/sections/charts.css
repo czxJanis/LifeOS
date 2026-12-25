@@ -1,0 +1,48 @@
+/* ------------------------------------------------------------
+   Charts
+   ------------------------------------------------------------ */
+.chart {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.chart-empty {
+  height: 120px;
+  display: grid;
+  place-items: center;
+  color: var(--muted-2);
+  font-size: 13px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+}
+
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: #1e3932;
+  color: #f2f0eb;
+  font-size: 12px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  transform: translate(-50%, -120%);
+  white-space: nowrap;
+  z-index: 20;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+}

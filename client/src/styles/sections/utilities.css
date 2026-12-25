@@ -1,0 +1,73 @@
+/* ------------------------------------------------------------
+   Misc
+   ------------------------------------------------------------ */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 38px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.empty strong {
+  font-size: 14.5px;
+  color: var(--ink-soft);
+  font-weight: 550;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 34px 0 14px;
+}
+
+.section-head h2 {
+  font-size: 16.5px;
+  font-weight: 620;
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-head h2::before {
+  content: "";
+  width: 6px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.chip-group {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.16s ease;
+}
+
+.chip.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #f5f2ec;
+}
+
+.chip:hover:not(.active) {
+  border-color: #d4e9e2;
+  color: var(--ink);
+}

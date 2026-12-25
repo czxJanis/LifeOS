@@ -1,0 +1,445 @@
+/* ------------------------------------------------------------
+   Finance
+   ------------------------------------------------------------ */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 19px 20px;
+}
+
+.kpi .lbl {
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.kpi .val {
+  font-size: 28px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi .sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.budget-line {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.budget-line:last-child {
+  margin-bottom: 0;
+}
+
+.budget-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+}
+
+.budget-meta b {
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  height: 7px;
+  border-radius: 999px;
+  background: #f0ece4;
+  overflow: hidden;
+  position: relative;
+}
+
+.track > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00754a, #006241);
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 预算进度：正常支出与预支分段着色 */
+.track.split {
+  display: flex;
+}
+
+.track.split > i {
+  border-radius: 0;
+  min-width: 0;
+}
+
+.track.split > i.advance {
+  background: linear-gradient(90deg, #d7be86, #b9975b);
+}
+
+.track.gold > i {
+  background: linear-gradient(90deg, #d4e9e2, #00754a);
+}
+
+.track.rose > i {
+  background: linear-gradient(90deg, #d0877e, #c82014);
+}
+
+.track.thin {
+  height: 5px;
+}
+
+.amount.expense {
+  color: var(--ink);
+}
+.amount.income {
+  color: var(--primary);
+}
+.amount.transfer {
+  color: var(--blue);
+}
+
+/* ---------------- 余额台账 ---------------- */
+.fin-account .val {
+  font-variant-numeric: tabular-nums;
+}
+
+.fin-markers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.fin-snapshot-table {
+  max-height: 372px;
+  overflow-y: auto;
+}
+
+/* ------------------------------------------------------------
+   社保公积金
+   ------------------------------------------------------------ */
+/* 缴纳概览：可切换视角的构成图 */
+.ins-overview-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.ins-split-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.ins-split-btn:hover {
+  background: var(--primary-soft);
+  border-color: transparent;
+}
+
+.ins-split-btn em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ins-overview {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.ins-overview-list {
+  flex: 1;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ins-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 4px 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ins-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ins-legend i {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.ins-split-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.ins-split-bar {
+  display: flex;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ins-split-seg {
+  height: 100%;
+  min-width: 1px;
+  flex-basis: 0;
+}
+
+.ins-view-row {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  transition: background 0.18s ease;
+}
+
+.ins-view-row.clickable {
+  cursor: pointer;
+}
+
+.ins-view-row.clickable:hover {
+  background: var(--surface-2);
+}
+
+.ins-view-row.active {
+  background: var(--primary-soft);
+}
+
+.ins-view-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.ins-view-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 560;
+}
+
+.ins-view-label i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.ins-view-label em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ins-view-money {
+  font-size: 14.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ins-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.ins-table {
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.ins-filter-wrap {
+  position: relative;
+}
+
+.ins-filter-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+.ins-filter-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 278px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 18px 44px rgba(24, 20, 12, 0.16);
+  z-index: 21;
+}
+
+.ins-filter-pop .field {
+  margin: 0;
+}
+
+.ins-hint {
+  margin-top: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ins-total-input {
+  background: var(--gold-soft);
+  font-weight: 620;
+  color: #8a6a2f;
+}
+
+@media (max-width: 900px) {
+  .ins-filter-pop {
+    width: 240px;
+  }
+}
+
+/* ---------------- 金钱说明（记账规则 / 管理原则） ---------------- */
+.fin-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fin-note-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fin-note-label {
+  font-size: 15px;
+  font-weight: 620;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+
+.fin-note-textarea {
+  min-height: 160px;
+  padding: 16px 18px;
+  font-size: 15.5px;
+  line-height: 1.85;
+  font-family: inherit;
+  resize: vertical;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+  color: var(--ink);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.fin-note-textarea:focus {
+  border-color: rgba(0, 98, 65, 0.5);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px rgba(0, 98, 65, 0.1);
+  outline: none;
+}
+
+.fin-note-textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+/* ---------------- 逐月自动续费板块 ---------------- */
+.form-grid .fin-autorenew {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-grid .fin-autorenew.on {
+  border-color: rgba(0, 98, 65, 0.45);
+  background: rgba(0, 98, 65, 0.05);
+  box-shadow: 0 0 0 3px rgba(0, 98, 65, 0.08);
+}
+
+.fin-autorenew-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.fin-autorenew-head .chip {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.fin-autorenew-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  transition: opacity 0.2s ease;
+}
+
+.fin-autorenew-body.dim {
+  opacity: 0.45;
+}
+
+.fin-autorenew-body .field {
+  grid-column: span 2;
+}
+
+@media (max-width: 560px) {
+  .fin-autorenew-body {
+    grid-template-columns: 1fr;
+  }
+  .fin-autorenew-body .field {
+    grid-column: span 1;
+  }
+}

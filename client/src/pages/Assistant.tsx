@@ -47,13 +47,11 @@ const ACTION_ENDPOINT: Record<string, (id: string) => string> = {
 };
 
 const QUICK_PROMPTS = [
-  '午餐 35 元，打车 18 元',
-  '今天练了高位下拉 32kg，3 组 10 次',
-  '帮我看看这个月钱花在哪了',
-  '体重 59.6kg，腰围 71cm',
-  '记住我不喝奶茶',
-  '读完《活着》，评分4分',
-  '日记：今天完成了项目复盘',
+  '这个月花了多少',
+  '我的预算还剩多少',
+  '我的余额',
+  '身材评价',
+  '健身频率',
   '给我一份整体分析',
 ];
 
@@ -437,7 +435,7 @@ export function Assistant({
                 {!messages.length && (
                   <div className="empty">
                     <strong>还没有对话</strong>
-                    <span>在下面说一句「午餐 35 元」，或问我「这个月钱花在哪了」。</span>
+                    <span>在下面用一句话记录或提问，也可以先问我「这个月钱花在哪了」。</span>
                   </div>
                 )}
                 {messages.map((msg) => {
@@ -445,7 +443,7 @@ export function Assistant({
                   const deletable = msg.id.startsWith('msg_') && !busy;
                   return (
                     <div className={`msg ${mine ? 'user' : ''}`} key={msg.id}>
-                      <div className="msg-avatar">{mine ? (avatar ? <img src={avatar} alt="" draggable={false} /> : userInitial) : '账'}</div>
+                      <div className="msg-avatar">{mine ? (avatar ? <img src={avatar} alt="" draggable={false} /> : (userInitial || <Icon name="user" size={14} />)) : '账'}</div>
                       <div className="msg-body">
                         <div className="bubble-row">
                           <div className="bubble">
@@ -507,7 +505,7 @@ export function Assistant({
                       void send();
                     }
                   }}
-                  placeholder="直接说要记录的内容，例如：午餐 35 元 / 把刚才那笔改成 38 / 记住我不喝奶茶"
+                  placeholder="直接说要记录或查询的内容，比如更新余额、记录体重，或问我这个月花了多少"
                   disabled={busy}
                 />
                 <button className="send-btn" onClick={() => void send()} disabled={busy || !input.trim()} aria-label="发送">

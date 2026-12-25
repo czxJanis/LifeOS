@@ -132,7 +132,7 @@ export default function App() {
           {route === 'trips' && <Trips />}
           {route === 'rpg' && <Rpg />}
           {route === 'relations' && <Relations />}
-          {route === 'assistant' && <Assistant status={status} refreshStatus={loadStatus} onNavigate={navigate} avatar={avatarUrl} userInitial={(profile.name || 'J').slice(0, 1).toUpperCase()} />}
+          {route === 'assistant' && <Assistant status={status} refreshStatus={loadStatus} onNavigate={navigate} avatar={avatarUrl} userInitial={(profile.name || '').slice(0, 1).toUpperCase()} />}
           </React.Suspense>
         </PageBoundary>
       </main>

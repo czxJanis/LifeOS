@@ -3,7 +3,7 @@ import { getDb, insert, list, monthsBetween, remove, save, todayISO, transact, u
 
 export const CATEGORIES = ['餐饮', '交通', '购物', '娱乐', '生活', '住房', '健康', '学习', '数码', '爱好', '其他'];
 export const ACCOUNT_BUCKETS = ['savings', 'daily'];
-export const DEFAULT_BUDGETS = { daily: 2000, rent: 2000 };
+export const DEFAULT_BUDGETS = { daily: 0, rent: 0 };
 
 const pad = (n) => String(n).padStart(2, '0');
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
@@ -184,7 +184,7 @@ export function financeOverview() {
       daily: budgetSetting.daily,
       dailySpent,
       dailyPct,
-      dailyRemaining: dailySpent === null ? null : round2(budgetSetting.daily - dailySpent),
+      dailyRemaining: dailySpent === null || budgetSetting.daily <= 0 ? null : round2(budgetSetting.daily - dailySpent),
       dailyBalance,
       dailyBalanceDate,
       hasDailyBalance: Boolean(dailyBalanceDate),

@@ -406,7 +406,7 @@ export function Career() {
             {profile.avatarFile && !avatarBroken ? (
               <img src="/api/career/avatar" alt={profile.name || '头像'} onError={() => setAvatarBroken(true)} />
             ) : (
-              <span className="career-avatar-fallback">{(profile.name || 'J').slice(0, 1)}</span>
+              <span className="career-avatar-fallback">{profile.name ? profile.name.slice(0, 1) : <Icon name="user" size={28} />}</span>
             )}
             <label className="career-avatar-mask" title="更换头像">
               <Icon name="camera" size={15} />
@@ -736,7 +736,7 @@ export function Career() {
         }
       >
         <div className="form-grid">
-          <div className="field full"><label>目标名称</label><input className="input" placeholder="例如：完成 WindRise 商业落地 MVP" value={goalForm.title} onChange={(e) => setGoalForm({ ...goalForm, title: e.target.value })} /></div>
+          <div className="field full"><label>目标名称</label><input className="input" placeholder="例如：完成一个阶段性目标" value={goalForm.title} onChange={(e) => setGoalForm({ ...goalForm, title: e.target.value })} /></div>
           <div className="field">
             <label>周期</label>
             <select className="select" value={goalForm.horizon} onChange={(e) => setGoalForm({ ...goalForm, horizon: e.target.value })}>

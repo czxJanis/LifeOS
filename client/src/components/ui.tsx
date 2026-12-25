@@ -37,6 +37,7 @@ type IconName =
   | 'upload'
   | 'target'
   | 'users'
+  | 'user'
   | 'heart';
 
 const PATHS: Record<IconName, React.ReactNode> = {
@@ -239,6 +240,12 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M3.5 19.5c.7-3.2 2.8-4.8 5.5-4.8s4.8 1.6 5.5 4.8" />
       <circle cx="16.8" cy="9.2" r="2.4" />
       <path d="M16.4 14.9c2.2.3 3.7 1.7 4.1 4.1" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="3.4" />
+      <path d="M5 20c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5" />
     </>
   ),
   heart: (

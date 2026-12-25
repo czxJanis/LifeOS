@@ -424,8 +424,8 @@ export function Trips() {
         }
       >
         <div className="form-grid">
-          <div className="field full"><label>旅行名称</label><input className="input" placeholder="例如：京都的秋天" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
-          <div className="field"><label>地点</label><input className="input" placeholder="京都 / 巴厘岛 / 上海" value={form.place} onChange={(e) => updateLocation('place', e.target.value)} /></div>
+          <div className="field full"><label>旅行名称</label><input className="input" placeholder="例如：周末旅行" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+          <div className="field"><label>地点</label><input className="input" placeholder="输入地点" value={form.place} onChange={(e) => updateLocation('place', e.target.value)} /></div>
           <div className="field"><label>国家 / 地区</label><input className="input" placeholder="日本 / 印度尼西亚 / 中国" value={form.region} onChange={(e) => updateLocation('region', e.target.value)} /></div>
           <div className="field"><label>开始日期</label><input className="input" type="date" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} /></div>
           <div className="field"><label>结束日期</label><input className="input" type="date" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} /></div>

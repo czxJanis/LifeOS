@@ -7,7 +7,7 @@ async function loadAvatar(version, previous) {
   try {
     const avatar = await send('/api/profile-avatar', { version }, 10_000);
     if (avatar?.version === version && /^data:image\/(?:png|jpeg|webp);base64,/.test(avatar.image)) return avatar;
-  } catch { /* The initials remain visible until the next successful refresh. */ }
+  } catch { /* The avatar placeholder remains visible until the next successful refresh. */ }
   return null;
 }
 

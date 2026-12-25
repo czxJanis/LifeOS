@@ -40,7 +40,7 @@ export function Sidebar({
       </button>
       <div>
         <div className="brand">
-          <Avatar url={avatar} fallback={(name || 'J').slice(0, 1).toUpperCase()} onUpload={onAvatarUpload} onRemove={onAvatarRemove} onEdit={onEditProfile} />
+          <Avatar url={avatar} fallback={(name || '').slice(0, 1).toUpperCase()} onUpload={onAvatarUpload} onRemove={onAvatarRemove} onEdit={onEditProfile} />
           <div className="brand-text">
             <div className="brand-name">LIFE OS</div>
             <div className="brand-sub">

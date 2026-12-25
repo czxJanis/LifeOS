@@ -130,7 +130,7 @@ export function createHobbyLog(input) {
   }
   const hobby = db.hobbies.find((h) => h.id === hobbyId);
   if (!hobby) throw new Error('请选择要记录的爱好');
-  // 只记消费（例如买画材）时允许不填投入时长，两者至少填一项
+  // 只记消费（例如购买工具或材料）时允许不填投入时长，两者至少填一项
   const rawMinutes = Number(input.minutes);
   const minutes = Number.isFinite(rawMinutes) && rawMinutes > 0 ? Math.round(rawMinutes) : 0;
   const date = isValidDate(input.date) ? input.date : todayISO();

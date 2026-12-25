@@ -60,7 +60,7 @@ export function ProfileModal({
     }
   };
 
-  const initial = (form.name || 'J').slice(0, 1).toUpperCase();
+  const initial = form.name.trim().slice(0, 1).toUpperCase();
   return (
     <Modal
       open={open}

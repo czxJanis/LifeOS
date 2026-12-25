@@ -24,14 +24,14 @@ test.after(()=>{flush();fs.rmSync(dir,{recursive:true,force:true});});
 
 test('offline natural language writes every supported business family and returns persisted receipts',async()=>{
   const cases=[
-    ['2020-02-02 更新余额：日常消费3200元','balanceSnapshots',1],
-    ['2020-02-03 从储蓄转入日常3000元','transfers',1],
-    ['体重60kg，腰围72cm','bodyMetrics',1],
-    ['今天练背部32kg，3组10次','workouts',1],
+    ['2020-02-02 更新余额：日常消费2468元','balanceSnapshots',1],
+    ['2020-02-03 从储蓄转入日常1357元','transfers',1],
+    ['体重60kg，腰围80cm','bodyMetrics',1],
+    ['今天练背部24kg，3组10次','workouts',1],
     ['新增爱好：陶艺','hobbies',1],
-    ['日记：今天完成了项目复盘，花费35元只是复盘内容。','diaries',1],
-    ['读完《活着》，评分4分','mediaItems',1],
-    ['记录旅行：杭州，见闻：游览了西湖','trips',1],
+    ['日记：今天的测试记录，花费35元只是记录内容。','diaries',1],
+    ['读完《测试书名》，评分4分','mediaItems',1],
+    ['记录旅行：示例城市，见闻：游览了示例景点','trips',1],
     ['新增职业目标：完成作品集，进度20%','careerGoals',1],
     ['新增工作经历：测试公司，职位：产品经理，成果：交付新产品','careerExperiences',1],
     ['新增教育经历：测试学校，专业：软件工程','careerEducation',1],
@@ -54,7 +54,7 @@ test('offline natural language writes every supported business family and return
 });
 
 test('queries and hypothetical examples do not create business records',async()=>{
-  for(const message of ['体重60kg正常吗？','如果午餐花35元会超预算吗','举例：记录腰围70cm','不要记录体重60kg','帮我分析训练32kg3组10次']){
+  for(const message of ['体重60kg正常吗？','如果午餐花35元会超预算吗','举例：记录腰围78cm','不要记录体重60kg','帮我分析训练24kg3组10次']){
     assert.deepEqual(parseOfflineActions(message),[],message);
     const before=getDb().transactions.length+getDb().bodyMetrics.length+getDb().workouts.length;
     await chat(message,undefined,{statusProvider:offline});
@@ -217,12 +217,12 @@ test('write failures roll back the current batch instead of leaving duplicate-pr
 });
 
 test('equal-value records stay separate and body units normalize to kg/cm',async()=>{
-  const result=await chat('2020-02-04 储蓄余额3000元，日常消费余额3000元',undefined,{statusProvider:offline});
+  const result=await chat('2020-02-04 储蓄余额1357元，日常消费余额1357元',undefined,{statusProvider:offline});
   assert.equal(result.actions.length,2);
   assert.equal(new Set(result.actions.map(action=>action.record.accountId)).size,2);
-  assert.deepEqual(result.actions.map(action=>action.record.balance),[3000,3000]);
-  const body=await chat('记录体重120斤，腰围0.72米',undefined,{statusProvider:offline});
-  assert.equal(body.actions[0].record.weight,60);assert.equal(body.actions[0].record.waist,72);
+  assert.deepEqual(result.actions.map(action=>action.record.balance),[1357,1357]);
+  const body=await chat('记录体重130斤，腰围0.8米',undefined,{statusProvider:offline});
+  assert.equal(body.actions[0].record.weight,65);assert.equal(body.actions[0].record.waist,80);
 });
 
 test('explicit memory survives a new session and ambiguous deletion keeps both entries', async () => {
@@ -258,7 +258,7 @@ test('a failed AI save rolls back both messages and retry commits the input and 
   const session = createChat();
   flush();
   const before = getDb().balanceSnapshots.length;
-  const message = '2020-03-05 更新余额：日常消费 3200 元';
+  const message = '2020-03-05 更新余额：日常消费 2468 元';
   const options = { statusProvider: offline, requestId: '5c100e99-fc98-413a-aaf4-f43c3a2233a0' };
   const rename = fs.renameSync;
   const failure = t.mock.method(fs, 'renameSync', (source, target) => {
@@ -358,14 +358,14 @@ test('clear same-board and mixed records never shrink to the model’s partial l
       return '{"type":"add_balance","data":{"account":"日常消费","balance":35}}';
     },
   };
-  const finances = await chat('2020-03-06 储蓄余额3000元，日常消费余额3200元', createChat().id, connected);
-  assert.deepEqual(finances.actions.map(action => action.record.balance), [3000, 3200]);
-  const mixed = await chat('2020-03-07 帮我记录更新余额：日常消费3200元，今天体重61kg', createChat().id, connected);
+  const finances = await chat('2020-03-06 储蓄余额1357元，日常消费余额2468元', createChat().id, connected);
+  assert.deepEqual(finances.actions.map(action => action.record.balance), [1357, 2468]);
+  const mixed = await chat('2020-03-07 帮我记录更新余额：日常消费2468元，今天体重63kg', createChat().id, connected);
   assert.deepEqual(mixed.actions.map(action => action.type), ['add_balance', 'add_body_metric']);
-  assert.equal(mixed.actions[0].record.balance, 3200);
-  assert.equal(mixed.actions[1].record.weight, 61);
+  assert.equal(mixed.actions[0].record.balance, 2468);
+  assert.equal(mixed.actions[1].record.weight, 63);
   assert.equal(modelCalls, 0);
-  assert.match(mixed.reply, /3200[\s\S]*61/);
+  assert.match(mixed.reply, /2468[\s\S]*63/);
   const persisted = JSON.parse(fs.readFileSync(path.join(dir, 'db.json'), 'utf8'));
   assert.ok(persisted.balanceSnapshots.some(row => row.id === mixed.actions[0].record.id));
   assert.ok(persisted.bodyMetrics.some(row => row.id === mixed.actions[1].record.id));
@@ -378,7 +378,7 @@ test('partial recordings name unresolved clauses and keep dates and qualifiers w
   assert.equal(result.actions[0].record.accountId, getDb().accounts.find(account => account.bucket === 'daily').id);
   assert.equal(result.actions[1].record.accountId, getDb().accounts.find(account => account.bucket === 'savings').id);
   assert.match(result.reply, /未识别「晚饭没想好」，可单独补录/);
-  const training = parseOfflineActions('今天练背部32kg，3组10次；更新余额：日常消费45元和体重61kg');
+  const training = parseOfflineActions('今天练背部24kg，3组10次；更新余额：日常消费45元和体重61kg');
   assert.deepEqual(training.map(action => action.type), ['add_workout', 'add_balance', 'add_body_metric']);
   assert.equal(training[0].data.sets, 3);
   assert.equal(training[0].data.reps, 10);
@@ -583,14 +583,14 @@ test('financial input separates people, plans, account qualifiers and adjacent r
     }
     assert.equal(db.balanceSnapshots.length, 0);
     assert.equal(db.transfers.length, 0);
-    const named = await ask('更新余额：复测备用账户余额3200元');
+    const named = await ask('更新余额：复测备用账户余额2468元');
     assert.equal(named.actions[0]?.type, 'add_balance');
     assert.equal(named.actions[0]?.record.accountId, account.id);
-    assert.equal(named.actions[0]?.record.balance, 3200);
-    const packed = await ask('更新余额：日常消费3200元，从储蓄转入日常3000元');
+    assert.equal(named.actions[0]?.record.balance, 2468);
+    const packed = await ask('更新余额：日常消费2468元，从储蓄转入日常1357元');
     assert.deepEqual(packed.actions.map(action => [action.type, action.record.balance ?? action.record.amount]),
-      [['add_balance', 3200], ['add_transfer', 3000]]);
-    const adjacent = await ask('更新余额：日常消费3100元从储蓄转入日常2000元');
+      [['add_balance', 2468], ['add_transfer', 1357]]);
+    const adjacent = await ask('更新余额：日常消费2500元从储蓄转入日常1500元');
     assert.deepEqual(adjacent.actions.map(action => action.type), ['add_balance', 'add_transfer']);
   } finally {
     db.accounts = db.accounts.filter(row => row !== account);
@@ -666,10 +666,10 @@ test('multiple balance records keep account qualifiers and legacy charges never 
   ];
   db.accounts.push(...accounts);
   try {
-    const result = parseOfflineActions('更新余额：示例储蓄账户余额3200元，示例公交账户余额2800元');
+    const result = parseOfflineActions('更新余额：示例储蓄账户余额2468元，示例公交账户余额2800元');
     assert.deepEqual(result.map(action => [action.type, action.data.balance, action.data.accountId]),
-      [['add_balance', 3200, accounts[0].id], ['add_balance', 2800, accounts[1].id]]);
-    const combined = parseOfflineActions('从储蓄转入日常3000元，更新余额：日常消费余额3200元');
+      [['add_balance', 2468, accounts[0].id], ['add_balance', 2800, accounts[1].id]]);
+    const combined = parseOfflineActions('从储蓄转入日常1357元，更新余额：日常消费余额2468元');
     assert.deepEqual(combined.map(action => action.type), ['add_transfer', 'add_balance']);
     for (const text of [
       '午餐35元，打车18元，都从示例储蓄账户扣',

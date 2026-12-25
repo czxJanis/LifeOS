@@ -334,7 +334,7 @@ test('balance ledger snapshots, transfers and budget validate input and persist'
   const overview = await request('/finance');
   assert.equal(overview.data.budget.daily, 5500);
   assert.equal(overview.data.budget.rent, 2200);
-  await request('/finance/budget', 'PATCH', { daily: 6000, rent: 2000 });
+  await request('/finance/budget', 'PATCH', { daily: 4200, rent: 1200 });
 });
 
 test('dropping an AI receipt and retrying its request commits one transaction and a durable replay pointer', async () => {

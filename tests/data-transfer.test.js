@@ -36,7 +36,7 @@ test('stable defaults, legacy discovery, explicit overrides and conflicts resolv
   assert.equal(resolveDataLocation({ ...options, env: { LIFE_OS_DATA_DIR: source } }).directory, canonicalPath(source));
 });
 
-test('incomplete profile is detected before the app can present seed data', t => {
+test('incomplete profile is detected before the app can present data', t => {
   const { standard } = sample(t);
   fs.mkdirSync(path.join(standard, 'uploads'), { recursive: true });
   assert.throws(() => assertDataDirectory(standard), /缺少 db.json/);

@@ -355,7 +355,7 @@ export function Vault() {
           </div>
           <div className="field">
             <label>应用 / 银行名称</label>
-            <input className="input" placeholder="例如：支付宝、招商银行" value={accountForm.app} onChange={(e) => setAccountForm({ ...accountForm, app: e.target.value })} />
+            <input className="input" placeholder="例如：应用或服务名称" value={accountForm.app} onChange={(e) => setAccountForm({ ...accountForm, app: e.target.value })} />
           </div>
           <div className="field">
             <label>账号名称</label>

@@ -21,10 +21,12 @@ function finance() {
   const ratio = budget.dailyPct;
   const withEstimate = (ledger) => `${yuan(ledger.spent)}${ledger.estimated ? '（估算）' : ''}`;
   const budgetFact = ratio === null
-    ? (hasSpent
-      ? `日常消费 ${yuan(budget.dailySpent)}，未设置有效预算；房租固定 ${yuan(budget.rent)}`
-      : `未设置预算；房租固定 ${yuan(budget.rent)}`)
-    : `日常预算 ${yuan(budget.daily)}，已用 ${yuan(budget.dailySpent)}（${Math.round(ratio * 100)}%），剩余 ${yuan(Math.max(0, budget.dailyRemaining))}；房租固定 ${yuan(budget.rent)}`;
+    ? [
+        hasSpent ? `日常消费 ${yuan(budget.dailySpent)}` : '',
+        '未设置有效日常预算',
+        budget.rent > 0 ? `房租固定 ${yuan(budget.rent)}` : '未设置房租',
+      ].filter(Boolean).join('，')
+    : `日常预算 ${yuan(budget.daily)}，已用 ${yuan(budget.dailySpent)}（${Math.round(ratio * 100)}%），剩余 ${yuan(Math.max(0, budget.dailyRemaining))}；${budget.rent > 0 ? `房租固定 ${yuan(budget.rent)}` : '未设置房租'}`;
   return {
     period: month,
     financeFigures: {

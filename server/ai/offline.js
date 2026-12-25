@@ -120,7 +120,9 @@ function financeAnswer(text) {
   const used = b.dailyPct !== null
     ? `已用 ${money(b.dailySpent)}（${pct(b.dailyPct)}），剩余 ${money(Math.max(0, b.dailyRemaining))}`
     : (b.dailySpent === null ? '暂无法统计已用' : `已用 ${money(b.dailySpent)}`);
-  lines.push(`日常预算 ${money(b.daily)}：${used}；房租 ${money(b.rent)}（固定输入）。`);
+  const budgetText = b.daily > 0 ? `日常预算 ${money(b.daily)}：${used}` : '尚未设置日常消费预算';
+  const rentText = b.rent > 0 ? `房租 ${money(b.rent)}（固定输入）` : '尚未设置房租';
+  lines.push(`${budgetText}；${rentText}。`);
   if (b.estimated && b.baselineDate) lines.push(`预算所用余额区间：${b.baselineDate} 至 ${b.endDate}。`);
   return lines.join('\n');
 }
@@ -173,7 +175,7 @@ function fitnessAnswer() {
 
 function hobbyAnswer() {
   const h = hobbiesOverview();
-  if (!h.hobbies.length) return '还没有爱好记录。可以告诉我「新增爱好 陶艺」，或说「画画 1 小时」记录投入。';
+  if (!h.hobbies.length) return '还没有爱好记录。可以先在爱好页新增爱好，之后对我说「[爱好名] 1 小时」记录投入。';
   const top = h.hobbies[0];
   const parts = h.hobbies.map((x) => `${x.name} ${Math.round(x.totalMinutes / 6) / 10} 小时（${x.outputCount} 个产出）`);
   return [
@@ -204,7 +206,7 @@ function overviewAnswer() {
 function helpAnswer() {
   return [
     '我可以帮你做三类事：',
-    '1) 记录：说「更新余额：日常消费 3200 元」「从储蓄转入日常 3000 元」「体重 59.6kg」「高位下拉 30kg 3组10次」「画画 1 小时，完成静物」；',
+    '1) 记录：说「更新余额：日常消费 [金额] 元」「从储蓄转入日常 [金额] 元」「体重 [数值] kg」「[动作] [重量] 3 组 10 次」「[爱好] 1 小时」；',
     '2) 查询：问「这个月花了多少」「我的余额」「本月预算还剩多少」「身材评价」「健身频率」；',
     '3) 分析：说「给我一份整体分析」，我会基于真实数据给结论。',
   ].join('\n');
@@ -215,7 +217,10 @@ function actionReply(results) {
   const hasFinance = results.some((r) => ['add_balance', 'add_transfer', 'add_transaction'].includes(r.type));
   if (hasFinance) {
     const f = financeOverview();
-    lines.push(`当前日常余额 ${money(f.totals.dailyBalance)}，本月日常消费 ${spentText(f)}，日常预算还剩 ${f.budget.dailyRemaining === null ? '暂无法统计' : money(Math.max(0, f.budget.dailyRemaining))}。`);
+    const budgetLine = f.budget.daily > 0
+      ? `日常预算还剩 ${f.budget.dailyRemaining === null ? '暂无法统计' : money(Math.max(0, f.budget.dailyRemaining))}`
+      : '尚未设置日常预算';
+    lines.push(`当前日常余额 ${money(f.totals.dailyBalance)}，本月日常消费 ${spentText(f)}，${budgetLine}。`);
   }
   if (results.some((r) => r.type === 'add_workout')) {
     const fi = fitnessOverview();
@@ -283,12 +288,12 @@ export function offlineReply(message, entries, execute = executeBatch) {
   return {
     reply: [
       '我没完全听懂这句话。当前是内置的离线速记引擎（未连接大模型），可以这样对我说：',
-      '· 「更新余额：日常消费 3200 元」「从储蓄转入日常 3000 元」',
-      '· 「体重 59.6kg」「腰围 71cm」',
-      '· 「高位下拉 32kg 3组10次」「练背 1 小时」',
-      '· 「画画 1.5 小时，完成第一张静物」',
-      '· 「读完《活着》，评分4分」「日记：今天完成了项目复盘」',
-      '· 「新增工作经历：某公司，职位：产品经理」「新增订阅：云盘，费用：99」',
+      '· 「更新余额：日常消费 [金额] 元」「从储蓄转入日常 [金额] 元」',
+      '· 「体重 [数值] kg」「腰围 [数值] cm」',
+      '· 「[动作] [重量] 3 组 10 次」「[部位] 训练 1 小时」',
+      '· 「[爱好] 1 小时，完成 [产出]」',
+      '· 「读完 [书名]，评分 4 分」「日记：[内容]」',
+      '· 「新增工作经历：[公司]，职位：[职位]」「新增订阅：[名称]，费用：[金额]」',
       '· 「这个月花了多少」「我的余额」「身材评价」「健身频率」',
     ].join('\n'),
     actions: [],

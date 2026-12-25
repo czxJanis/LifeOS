@@ -26,7 +26,9 @@ export function startClock() {
 export function renderIdentity(identity, picture) {
   const name = identity?.name || '';
   element('greeting').textContent = name ? `Hi, ${name}` : '你好';
-  element('avatar-initial').textContent = (Array.from(name)[0] || 'L').toLocaleUpperCase();
+  const initial = Array.from(name)[0] || '';
+  element('avatar-initial').textContent = initial.toLocaleUpperCase();
+  element('avatar-placeholder').hidden = Boolean(initial);
   const image = element('profile-avatar');
   if (picture?.version === identity?.avatarVersion && picture?.image) {
     image.hidden = false;

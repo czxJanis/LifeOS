@@ -110,7 +110,7 @@ export const forms = {
     label: '自然语言速记',
     dateLabel: '录入日期',
     fields: [
-      ['message', '录入内容', { multiline: true, maxLength: 2000, required: true, placeholder: '例如更新余额：日常消费 3200 元，从储蓄转入日常 3000 元' }],
+      ['message', '录入内容', { multiline: true, maxLength: 2000, required: true, placeholder: '用一句话描述要记的内容，例如：更新余额 日常消费 500 元' }],
     ],
   },
   'career-challenge': {

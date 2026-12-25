@@ -151,7 +151,7 @@ export function systemPrompt({ question, previousQuestion, writable, memories })
       '修改或删除必须唯一匹配现有 ID。禁止猜测用户没给出的值、添加其他操作或声称已经保存。',
       '可用操作：' + JSON.stringify(ACTION_TYPES),
       ...(/修改|更新|删除|删掉|移除|改成/.test(question) ? ['可选目标：' + JSON.stringify(writeTargets(sections, question))] : []),
-      '输出示例：```json\n' + JSON.stringify({ type: 'add_balance', data: { account: '日常消费', balance: 3200, date } }) + '\n```',
+      '输出示例：```json\n' + JSON.stringify({ type: 'add_balance', data: { account: '日常消费', balance: 500, date } }) + '\n```',
     ] : ['本次只回答问题。']),
   ].filter(Boolean).join('\n');
 }

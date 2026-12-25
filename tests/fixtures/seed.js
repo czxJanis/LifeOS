@@ -32,16 +32,16 @@ let seq = 0;
 const makeId = (prefix) => `${prefix}_seed${++seq}`;
 
 const EXERCISE_SEED = [
-  { part: '背部', name: '高位下拉', weight: 30, unit: 'kg', level: '新手进阶', note: '垂直拉，打造背阔、倒三角' },
-  { part: '背部', name: '坐姿器械划船', weight: 30, unit: 'kg', level: '新手进阶', note: '水平拉，增厚中背、菱形肌' },
-  { part: '背部', name: '坐姿后束外展', weight: 20, unit: 'kg', level: '不错·后束不弱', note: '器械版后束训练' },
-  { part: '背部', name: '助力引体向上', weight: 85, unit: 'kg 助力', level: '起步档位·待攻坚', note: '目标：逐步降低助力，冲自重引体' },
-  { part: '背部', name: '俯身哑铃飞鸟', weight: 5, unit: '单只 kg', level: '后束精细塑形', note: '自由重量练后束，改善圆肩' },
-  { part: '臀腿', name: '杠铃臀推', weight: 60, unit: 'kg', level: '进阶水平', note: '臀王牌复合动作，臀部力量亮眼' },
-  { part: '臀腿', name: '坐姿髋外展', weight: 95, unit: 'kg', level: '臀中肌力量好', note: '改善假胯宽，臀外侧塑形' },
-  { part: '臀腿', name: '坐姿髋内收', weight: 50, unit: 'kg', level: '大腿内侧不错', note: '补齐内侧肌群，髋关节稳定' },
-  { part: '臀腿', name: '俯卧单腿腿弯举', weight: 5, unit: 'kg', level: '腘绳肌孤立塑形', note: '单侧腘绳肌训练，平衡左右腿' },
-  { part: '胸部', name: '哑铃卧推', weight: 12.5, unit: '单只 kg', level: '训练有素·胸力量扎实', note: '上肢推，推拉体系核心复合动作' },
+  { part: '背部', name: '测试动作一', weight: 20, unit: 'kg', level: '入门', note: '测试用动作记录' },
+  { part: '背部', name: '测试动作二', weight: 25, unit: 'kg', level: '进阶', note: '测试用动作记录' },
+  { part: '背部', name: '测试动作三', weight: 15, unit: 'kg', level: '入门', note: '测试用动作记录' },
+  { part: '背部', name: '测试动作四', weight: 30, unit: 'kg', level: '进阶', note: '测试用动作记录' },
+  { part: '臀腿', name: '测试动作五', weight: 40, unit: 'kg', level: '入门', note: '测试用动作记录' },
+  { part: '臀腿', name: '测试动作六', weight: 35, unit: 'kg', level: '入门', note: '测试用动作记录' },
+  { part: '臀腿', name: '测试动作七', weight: 50, unit: 'kg', level: '进阶', note: '测试用动作记录' },
+  { part: '臀腿', name: '测试动作八', weight: 30, unit: 'kg', level: '进阶', note: '测试用动作记录' },
+  { part: '胸部', name: '测试动作九', weight: 15, unit: '单只 kg', level: '入门', note: '测试用动作记录' },
+  { part: '胸部', name: '测试动作十', weight: 20, unit: '单只 kg', level: '进阶', note: '测试用动作记录' },
 ];
 
 export function buildSeedData() {
@@ -51,8 +51,8 @@ export function buildSeedData() {
   const today = isoDate(now);
 
   const accounts = [
-    { id: makeId('acc'), name: '储蓄', bucket: 'savings', openingBalance: 30000, target: 200000, note: '长期积累与安全感' },
-    { id: makeId('acc'), name: '日常消费', bucket: 'daily', openingBalance: 3000, target: 50000, note: '吃穿行用，按月流转' },
+    { id: makeId('acc'), name: '储蓄', bucket: 'savings', openingBalance: 20000, target: 100000, note: '测试储蓄账户' },
+    { id: makeId('acc'), name: '日常消费', bucket: 'daily', openingBalance: 2000, target: 20000, note: '测试日常账户' },
   ];
   const accId = (name) => accounts.find((a) => a.name === name).id;
 
@@ -79,48 +79,48 @@ export function buildSeedData() {
     return new Date(base.getFullYear(), base.getMonth(), day, 12);
   };
   const currentMonth = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
-  let savings = 30000;
-  let daily = 3000;
+  let savings = 20000;
+  let daily = 2000;
   for (let offset = 5; offset >= 0; offset--) {
     const first = dateInMonth(offset, 1);
     const month = `${first.getFullYear()}-${pad(first.getMonth() + 1)}`;
     const isCurrent = month === currentMonth;
     const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-    const monthSpend = 5000 + (offset % 3) * 350;
+    const monthSpend = 2800 + (offset % 3) * 200;
     const transferred = !isCurrent || now.getDate() > 1;
 
-    pushSnapshot('储蓄', first, savings, '月初余额');
-    pushSnapshot('日常消费', first, daily, '月初余额');
+    pushSnapshot('储蓄', first, savings, '测试月初余额');
+    pushSnapshot('日常消费', first, daily, '测试月初余额');
     if (transferred) {
       transfers.push({
         id: makeId('trf'),
         date: isoDate(first),
-        amount: 10000,
-        note: '月度储蓄转入',
+        amount: 5000,
+        note: '测试月度转入',
         source: 'seed',
         createdAt: new Date().toISOString(),
       });
     }
 
     const spent = isCurrent ? Math.round(monthSpend * Math.min(1, now.getDate() / days)) : monthSpend;
-    const savingsEnd = savings + 20000 - (transferred ? 10000 : 0);
-    const dailyEnd = daily + (transferred ? 10000 : 0) - spent;
+    const savingsEnd = savings + 8000 - (transferred ? 5000 : 0);
+    const dailyEnd = daily + (transferred ? 5000 : 0) - spent;
     if (isCurrent) {
       if (today !== isoDate(first)) {
-        pushSnapshot('储蓄', now, savingsEnd, '当前余额');
-        pushSnapshot('日常消费', now, dailyEnd, '当前余额');
+        pushSnapshot('储蓄', now, savingsEnd, '测试当前余额');
+        pushSnapshot('日常消费', now, dailyEnd, '测试当前余额');
       }
     } else {
       const last = dateAt(offset, days);
-      pushSnapshot('储蓄', last, savingsEnd, '月末余额');
-      pushSnapshot('日常消费', last, dailyEnd, '月末余额');
+      pushSnapshot('储蓄', last, savingsEnd, '测试月末余额');
+      pushSnapshot('日常消费', last, dailyEnd, '测试月末余额');
     }
     savings = savingsEnd;
     daily = dailyEnd;
   }
 
   // 社保公积金：近 3 个月，按同一缴费基数登记
-  const insuranceBase = 10000;
+  const insuranceBase = 8000;
   const insuranceKinds = [
     { kind: 'pension', personal: 0.08, company: 0.16 },
     { kind: 'medical', personal: 0.02, company: 0.095 },
@@ -152,12 +152,12 @@ export function buildSeedData() {
 
   // 身材数据：近 6 个月，最后一条与档案一致
   const bodySeries = [
-    { offset: 5, weight: 70.0, bust: 95, waist: 82, hip: 100, note: '起点' },
-    { offset: 4, weight: 69.4, bust: 94.5, waist: 81, hip: 99.8, note: '开始规律训练' },
-    { offset: 3, weight: 68.8, bust: 94.2, waist: 80.2, hip: 99.4, note: '围度小幅下降' },
-    { offset: 2, weight: 68.4, bust: 94, waist: 79.5, hip: 99.2, note: '腰腹变紧致' },
-    { offset: 1, weight: 67.8, bust: 94, waist: 78.6, hip: 99, note: '体重稳定下降' },
-    { offset: 0, weight: 67.4, bust: 94, waist: 78, hip: 99, note: '当前状态' },
+    { offset: 5, weight: 70, bust: 92, waist: 82, hip: 100, note: '测试记录一' },
+    { offset: 4, weight: 69.6, bust: 91.6, waist: 81, hip: 99.5, note: '测试记录二' },
+    { offset: 3, weight: 69.2, bust: 91.2, waist: 80, hip: 99, note: '测试记录三' },
+    { offset: 2, weight: 68.8, bust: 90.8, waist: 79, hip: 98.5, note: '测试记录四' },
+    { offset: 1, weight: 68.4, bust: 90.4, waist: 78, hip: 98, note: '测试记录五' },
+    { offset: 0, weight: 68, bust: 90, waist: 76, hip: 97, note: '测试记录六' },
   ];
   const bodyMetrics = bodySeries.map((m) => ({
     id: makeId('body'),
@@ -208,16 +208,16 @@ export function buildSeedData() {
   const hobbies = [
     {
       id: makeId('hb'),
-      name: '丙烯画',
-      category: '绘画',
+      name: '示例爱好',
+      category: '其他',
       status: '入门',
       startedAt: isoDate(daysAgo(4)),
-      note: '刚买好入门工具，从色卡和静物开始',
+      note: '测试用爱好记录',
     },
   ];
   const hobbyLogs = [
-    { id: makeId('hlog'), hobbyId: hobbies[0].id, date: isoDate(daysAgo(3)), minutes: 120, output: '12 色色卡一张', note: '熟悉颜料干湿变化', source: 'seed' },
-    { id: makeId('hlog'), hobbyId: hobbies[0].id, date: isoDate(daysAgo(1)), minutes: 90, output: '静物速写（苹果）', note: '练习明暗关系', source: 'seed' },
+    { id: makeId('hlog'), hobbyId: hobbies[0].id, date: isoDate(daysAgo(3)), minutes: 120, output: '示例产出甲', note: '测试记录一', source: 'seed' },
+    { id: makeId('hlog'), hobbyId: hobbies[0].id, date: isoDate(daysAgo(1)), minutes: 90, output: '示例产出乙', note: '测试记录二', source: 'seed' },
   ];
 
   return {
@@ -228,10 +228,10 @@ export function buildSeedData() {
       birthday: '1990-01-01',
       gender: 'female',
       height: 170,
-      weight: 67.4,
-      bust: 94,
-      waist: 78,
-      hip: 99,
+      weight: 68,
+      bust: 90,
+      waist: 76,
+      hip: 97,
       updatedAt: today,
     },
     accounts,
@@ -251,7 +251,7 @@ export function buildSeedData() {
       openaiBaseUrl: 'https://api.openai.com/v1',
       openaiKey: '',
       openaiModel: 'gpt-4o-mini',
-      budgets: { daily: 6000, rent: 2000 },
+      budgets: { daily: 4200, rent: 1200 },
     },
     chat: [
       {
@@ -259,7 +259,7 @@ export function buildSeedData() {
         role: 'assistant',
         at: new Date().toISOString(),
         content:
-          '你好，我是你的生活助理。\n可以直接对我说「更新余额：日常消费 3200 元」「从储蓄转入日常 3000 元」「体重 59.6kg」「高位下拉 32kg 3 组 10 次」「画画 1 小时」，我会自动记到对应的账本里；也可以问我「这个月花了多少」「我的身材评价如何」。',
+          '你好，我是你的生活助理。\n可以直接对我说要记录的内容，比如更新余额、记一笔转入、记录体重围度、训练或爱好，我会自动记到对应的账本里；也可以问我「这个月花了多少」「预算还剩多少」「我的身材评价如何」。',
       },
     ],
   };

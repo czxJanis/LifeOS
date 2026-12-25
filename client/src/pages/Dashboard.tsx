@@ -94,7 +94,7 @@ export function Dashboard({ data, navigate }: { data: Overview | null; navigate:
                   本月日常消费 {spent === null ? '暂无法推算' : money(spent)}{finance.totals.dailySpentEstimated && spent !== null ? '（估算）' : ''}
                 </span>
                 <span className="tiny" style={{ color: 'rgba(255, 255, 255,0.42)' }}>
-                  日常预算 {money(finance.budget.daily)}
+                  日常预算 {finance.budget.daily > 0 ? money(finance.budget.daily) : '未设置'}
                 </span>
               </div>
             </div>
@@ -155,7 +155,7 @@ export function Dashboard({ data, navigate }: { data: Overview | null; navigate:
             {spent === null ? '—' : money(spent)}
           </div>
           <span className="tiny muted">
-            {spent === null ? '缺少月初基准或最新余额记录' : `其中日常预算 ${money(finance.budget.daily)}`}
+            {spent === null ? '缺少月初基准或最新余额记录' : finance.budget.daily > 0 ? `其中日常预算 ${money(finance.budget.daily)}` : '尚未设置日常预算'}
           </span>
           <div className="hr" />
           <div className="stack" style={{ gap: 9 }}>
@@ -177,7 +177,7 @@ export function Dashboard({ data, navigate }: { data: Overview | null; navigate:
           <div className="hr" />
           <div className="budget-meta">
             <span style={{ color: 'var(--ink-soft)' }}>日常预算进度</span>
-            <b>{spent === null ? '暂无法推算' : `${money(spent)} / ${money(finance.budget.daily)}`}</b>
+            <b>{spent === null ? '暂无法推算' : finance.budget.daily > 0 ? `${money(spent)} / ${money(finance.budget.daily)}` : `${money(spent)} · 预算未设置`}</b>
           </div>
           <div style={{ marginTop: 6 }}>
             <Track value={budgetUsedPct} tone={overBudget ? 'rose' : undefined} />
@@ -221,7 +221,7 @@ export function Dashboard({ data, navigate }: { data: Overview | null; navigate:
           </div>
           <div className="row" style={{ marginTop: 14, gap: 6, flexWrap: 'wrap' }}>
             <Tag tone="line">腰臀比 {body.latest.whr}</Tag>
-            <Tag tone="line">6 次记录</Tag>
+            <Tag tone="line">{body.changes.count} 次记录</Tag>
             <Tag tone="line">{body.changes.weight > 0 ? '+' : ''}{body.changes.weight} kg</Tag>
           </div>
           <button className="btn ghost sm" style={{ marginTop: 8, paddingLeft: 0 }} onClick={() => navigate('body')}>
@@ -260,8 +260,7 @@ export function Dashboard({ data, navigate }: { data: Overview | null; navigate:
             <div className="between">
               <span className="tiny muted">力量强项</span>
               <span className="tiny" style={{ fontWeight: 600 }}>
-                {topExercise?.name} {topExercise?.weight}
-                {topExercise?.unit}
+                {topExercise ? `${topExercise.name} ${topExercise.weight}${topExercise.unit}` : '暂无'}
               </span>
             </div>
           </div>
@@ -328,18 +327,15 @@ export function Dashboard({ data, navigate }: { data: Overview | null; navigate:
             </div>
             <Icon name="spark" size={20} className="muted" />
           </div>
-          <div className="stack" style={{ gap: 9 }}>
-            {[
-              '更新余额：日常消费 3200 元',
-              '从储蓄转入日常 3000 元',
-              '体重 59.6kg，腰围 71cm',
-              '画画 1.5 小时，完成一张静物',
-            ].map((text) => (
-              <button key={text} className="pill" style={{ justifyContent: 'flex-start', padding: '9px 12px' }} onClick={() => ask(text, navigate)}>
-                <span style={{ color: 'var(--primary)' }}>“</span>
-                {text}
-              </button>
-            ))}
+          <div className="stack" style={{ gap: 10 }}>
+            <div className="tiny muted" style={{ lineHeight: 1.7 }}>
+              可以直接说：更新余额、记一笔转入、记录体重围度、记录训练或爱好。
+            </div>
+            <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+              {['余额', '转入', '围度', '训练', '爱好', '日记'].map((label) => (
+                <Tag key={label} tone="line">{label}</Tag>
+              ))}
+            </div>
           </div>
           <div className="between" style={{ marginTop: 16 }}>
             <span className="tiny muted">一句话记录，自动落到对应账本</span>

@@ -429,7 +429,11 @@ export function Body() {
               </div>
             </div>
             <div className="tiny muted" style={{ lineHeight: 1.6 }}>
-              体重呈稳定下行，腰围同步收紧，说明当前训练 + 饮食节奏有效。
+              {!body.changes.count
+                ? '还没有身体记录，新增后会生成趋势与围度评估。'
+                : body.changes.weight <= 0 && body.changes.waist <= 0
+                  ? '体重与腰围较首次记录保持稳定或下降，可结合训练和饮食节奏继续观察。'
+                  : '体重或腰围较首次记录有所上升，可结合近期训练与饮食节奏调整。'}
             </div>
           </div>
         </div>
@@ -692,7 +696,7 @@ export function Body() {
                 sets: String(currentDefaults.sets),
                 reps: String(currentDefaults.reps),
               });
-            }} placeholder="例如：高位下拉" />
+            }} placeholder="输入或选择动作名称" />
             <datalist id="exercise-list">
               {exerciseNames.map((x) => <option key={x.id} value={x.name} />)}
             </datalist>
@@ -718,7 +722,7 @@ export function Body() {
               {['背部', '臀腿', '胸部', '肩部', '手臂', '核心', '有氧', '全身'].map((p) => <option key={p}>{p}</option>)}
             </select>
           </div>
-          <div className="field"><label>动作名称</label><input className="input" value={exerciseForm.name} onChange={(e) => setExerciseForm({ ...exerciseForm, name: e.target.value })} placeholder="例如：罗马尼亚硬拉" /></div>
+          <div className="field"><label>动作名称</label><input className="input" value={exerciseForm.name} onChange={(e) => setExerciseForm({ ...exerciseForm, name: e.target.value })} placeholder="输入动作名称" /></div>
           <div className="field"><label>重量</label><input className="input" type="number" step="0.5" value={exerciseForm.weight} onChange={(e) => setExerciseForm({ ...exerciseForm, weight: e.target.value })} /></div>
           <div className="field"><label>单位</label><input className="input" value={exerciseForm.unit} onChange={(e) => setExerciseForm({ ...exerciseForm, unit: e.target.value })} placeholder="kg / 单只 kg / kg 助力" /></div>
           <div className="field full"><label>水平标签</label><input className="input" value={exerciseForm.level} onChange={(e) => setExerciseForm({ ...exerciseForm, level: e.target.value })} placeholder="例如：新手进阶" /></div>

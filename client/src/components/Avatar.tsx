@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from './ui';
 import { toast } from '../lib/toast';
 import { assertImageFile, toSquareDataUrl } from '../lib/image';
 
@@ -66,7 +67,7 @@ export function Avatar({
       onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); activate(); } }}
       aria-label="头像"
     >
-      {url ? <img src={url} alt="" draggable={false} /> : <span className="avatar-fallback">{fallback}</span>}
+      {url ? <img src={url} alt="" draggable={false} /> : <span className="avatar-fallback">{fallback || <Icon name="user" size={19} />}</span>}
       <span className="avatar-mask">
         {url && (
           <button className="avatar-del" onClick={remove} title="移除头像" aria-label="移除头像">

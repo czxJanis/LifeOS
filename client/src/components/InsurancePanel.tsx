@@ -640,7 +640,7 @@ export function InsurancePanel() {
           </div>
           <div className="field">
             <label>金额（元）</label>
-            <input className="input" type="number" inputMode="decimal" step="0.01" placeholder="例如 1200" value={expenseForm.amount} onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })} />
+            <input className="input" type="number" inputMode="decimal" step="0.01" placeholder="输入金额" value={expenseForm.amount} onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })} />
           </div>
           <div className="field full">
             <label>备注</label>
@@ -695,14 +695,14 @@ export function InsurancePanel() {
             <label>{form.kind === 'housing' ? '缴存地区' : '参保地区'}</label>
             <input
               className="input"
-              placeholder={form.kind === 'housing' ? '例如：上海、杭州' : '例如：上海（可留空）'}
+              placeholder={form.kind === 'housing' ? '例如：所在城市' : '例如：所在城市（可留空）'}
               value={form.region}
               onChange={(e) => patchForm({ region: e.target.value })}
             />
           </div>
           <div className="field">
             <label>缴费基数（元）</label>
-            <input className="input" type="number" inputMode="decimal" placeholder="例如 15000" value={form.base} onChange={(e) => patchForm({ base: e.target.value })} />
+            <input className="input" type="number" inputMode="decimal" placeholder="输入缴费基数" value={form.base} onChange={(e) => patchForm({ base: e.target.value })} />
           </div>
           <div className="field">
             <label>个人比例（%）</label>

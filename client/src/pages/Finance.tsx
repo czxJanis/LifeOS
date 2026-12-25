@@ -50,6 +50,8 @@ export function Finance() {
   const savingsSeries = data.balanceSeries.find((s) => s.bucket === 'savings');
   const usedPct = Math.min(1, Math.max(0, budget.dailyPct ?? 0));
   const overBudget = budget.dailyPct !== null && budget.dailyPct > 1;
+  const hasDailyBudget = budget.daily > 0;
+  const hasBudget = budget.daily > 0 || budget.rent > 0;
   const snapshotRows = (snapshots || [])
     .filter((row) => snapshotFilter === 'all' || row.accountId === snapshotFilter)
     .slice()
@@ -234,7 +236,9 @@ export function Finance() {
               <div className="card-sub">日常消费按余额推算 · 房租为固定输入值 · {monthLabel(data.month)}</div>
             </div>
             <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-              <Tag tone="gold">{money(budget.daily + budget.rent)} / 月</Tag>
+              {hasBudget
+                ? <Tag tone="gold">{money(budget.daily + budget.rent)} / 月</Tag>
+                : <Tag tone="line">未设置预算</Tag>}
               <button className="btn sm" onClick={openBudget}>设置预算</button>
             </div>
           </div>
@@ -242,34 +246,44 @@ export function Finance() {
             <div className="budget-meta">
               <span>日常消费</span>
               <b>
-                {budget.dailySpent === null
-                  ? '暂无法推算'
-                  : `${money(budget.dailySpent)} / ${money(budget.daily)}${budget.estimated ? '（估算）' : ''}`}
+                {!hasDailyBudget
+                  ? (budget.dailySpent === null ? '未设置预算' : `${money(budget.dailySpent)} · 未设置预算`)
+                  : budget.dailySpent === null
+                    ? '暂无法推算'
+                    : `${money(budget.dailySpent)} / ${money(budget.daily)}${budget.estimated ? '（估算）' : ''}`}
               </b>
             </div>
-            <Track value={usedPct} tone={overBudget ? 'rose' : undefined} />
-            <div className="between" style={{ gap: 10, flexWrap: 'wrap' }}>
-              <span className="tiny muted">
-                {budget.hasDailyData && current.baselineBalance !== null && current.endBalance !== null
-                  ? `月初基线 ${money(current.baselineBalance)}（${current.baselineDate || '估算'}）+ 本月转入 ${money(current.transfers)} − 最新余额 ${money(current.endBalance)}（${current.endDate || '估算'}）`
-                  : '余额记录不足，补齐月初基准与近期余额后自动推算'}
-              </span>
-              {budget.dailyRemaining !== null && (
-                <span className="tiny" style={{ color: budget.dailyRemaining < 0 ? 'var(--danger, #b4636b)' : 'var(--muted)', fontWeight: 600 }}>
-                  {budget.dailyRemaining < 0
-                    ? `已超出 ${money(Math.abs(budget.dailyRemaining))}`
-                    : `剩余 ${money(budget.dailyRemaining)}`}
-                  {budget.dailyPct !== null ? ` · 已用 ${Math.round(budget.dailyPct * 100)}%` : ''}
-                </span>
-              )}
-            </div>
+            {hasDailyBudget ? (
+              <>
+                <Track value={usedPct} tone={overBudget ? 'rose' : undefined} />
+                <div className="between" style={{ gap: 10, flexWrap: 'wrap' }}>
+                  <span className="tiny muted">
+                    {budget.hasDailyData && current.baselineBalance !== null && current.endBalance !== null
+                      ? `月初基线 ${money(current.baselineBalance)}（${current.baselineDate || '估算'}）+ 本月转入 ${money(current.transfers)} − 最新余额 ${money(current.endBalance)}（${current.endDate || '估算'}）`
+                      : '余额记录不足，补齐月初基准与近期余额后自动推算'}
+                  </span>
+                  {budget.dailyRemaining !== null && (
+                    <span className="tiny" style={{ color: budget.dailyRemaining < 0 ? 'var(--danger, #b4636b)' : 'var(--muted)', fontWeight: 600 }}>
+                      {budget.dailyRemaining < 0
+                        ? `已超出 ${money(Math.abs(budget.dailyRemaining))}`
+                        : `剩余 ${money(budget.dailyRemaining)}`}
+                      {budget.dailyPct !== null ? ` · 已用 ${Math.round(budget.dailyPct * 100)}%` : ''}
+                    </span>
+                  )}
+                </div>
+              </>
+            ) : (
+              <span className="tiny muted">点击右上角「设置预算」填写日常消费预算后，这里会按余额推算显示进度。</span>
+            )}
           </div>
           <div className="budget-line">
             <div className="budget-meta">
               <span>房租</span>
-              <b>{money(budget.rent)} / 月</b>
+              <b>{budget.rent > 0 ? `${money(budget.rent)} / 月` : '未设置'}</b>
             </div>
-            <span className="tiny muted">固定输入值，直接展示并计入月度预算，不依赖流水记录。</span>
+            <span className="tiny muted">
+              {budget.rent > 0 ? '固定输入值，直接展示并计入月度预算，不依赖流水记录。' : '点击右上角「设置预算」填写房租。'}
+            </span>
           </div>
         </div>
       </div>

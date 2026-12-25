@@ -13,7 +13,7 @@ import type { Hobby as HobbyType, HobbyLog, HobbiesOverview } from '../types';
 const CATEGORIES = ['绘画', '音乐', '手工', '运动', '阅读', '摄影', '厨艺', '其他'];
 const STATUSES = ['刚入手', '入门', '进行中', '熟练'];
 
-const emptyHobbyForm = { name: '', category: '绘画', status: '刚入手', startedAt: '', note: '' };
+const emptyHobbyForm = { name: '', category: '其他', status: '刚入手', startedAt: '', note: '' };
 const emptyLogForm = { hobbyId: '', date: '', minutes: '60', cost: '', output: '', note: '' };
 
 /** 爱好标志头像：点击上传，图片存在服务器 */
@@ -145,7 +145,7 @@ export function Hobby() {
           { label: '累计投入', value: `${data.stats.totalHours}`, unit: 'h', sub: `${data.logs.length} 次记录`, accent: true },
           { label: '作品产出', value: `${data.stats.outputCount}`, unit: '件', sub: '带产出标记的记录' },
           { label: '活跃天数', value: `${data.stats.activeDays}`, unit: '天', sub: `平均每次 ${data.stats.avgSession} 分钟` },
-          { label: '爱好支出', value: money(data.stats.hobbySpend), sub: '画材、课程与工具（已计入账目）' },
+          { label: '爱好支出', value: money(data.stats.hobbySpend), sub: '相关花费与工具（已计入账目）' },
         ].map((item) => (
           <div key={item.label} className="card kpi">
             <div className="lbl">{item.label}</div>
@@ -208,7 +208,7 @@ export function Hobby() {
               ))}
             </div>
           ) : (
-            <Empty title="还没有产出记录" hint="记录投入时填写「产出」，例如：一幅 30×40 丙烯画" />
+            <Empty title="还没有产出记录" hint="记录投入时填写「产出」，这里会按时间汇总" />
           )}
         </div>
       </div>
@@ -279,7 +279,7 @@ export function Hobby() {
         </div>
       ) : (
         <div className="card">
-          <Empty title="还没有爱好" hint="添加第一个爱好，例如：丙烯画" action={<button className="btn primary sm" onClick={() => openHobby()}>新增爱好</button>} />
+          <Empty title="还没有爱好" hint="点击右上角「新增爱好」开始记录" action={<button className="btn primary sm" onClick={() => openHobby()}>新增爱好</button>} />
         </div>
       )}
 
@@ -330,7 +330,7 @@ export function Hobby() {
         footer={<><button className="btn" onClick={() => setHobbyModal({ open: false })}>取消</button><button className="btn primary" onClick={saveHobby}>保存</button></>}
       >
         <div className="form-grid">
-          <div className="field"><label>名称</label><input className="input" value={hobbyForm.name} onChange={(e) => setHobbyForm({ ...hobbyForm, name: e.target.value })} placeholder="例如：丙烯画" /></div>
+          <div className="field"><label>名称</label><input className="input" value={hobbyForm.name} onChange={(e) => setHobbyForm({ ...hobbyForm, name: e.target.value })} placeholder="给爱好起个名字" /></div>
           <div className="field"><label>类别</label>
             <select className="select" value={hobbyForm.category} onChange={(e) => setHobbyForm({ ...hobbyForm, category: e.target.value })}>
               {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
@@ -342,7 +342,7 @@ export function Hobby() {
             </select>
           </div>
           <div className="field"><label>开始日期</label><input className="input" type="date" value={hobbyForm.startedAt} onChange={(e) => setHobbyForm({ ...hobbyForm, startedAt: e.target.value })} /></div>
-          <div className="field full"><label>备注</label><input className="input" value={hobbyForm.note} onChange={(e) => setHobbyForm({ ...hobbyForm, note: e.target.value })} placeholder="例如：刚买齐笔刷和 30×40 画布" /></div>
+          <div className="field full"><label>备注</label><input className="input" value={hobbyForm.note} onChange={(e) => setHobbyForm({ ...hobbyForm, note: e.target.value })} placeholder="补充说明（可选）" /></div>
         </div>
       </Modal>
 
@@ -362,9 +362,9 @@ export function Hobby() {
           </div>
           <div className="field"><label>日期</label><input className="input" type="date" value={logForm.date} onChange={(e) => setLogForm({ ...logForm, date: e.target.value })} /></div>
           <div className="field"><label>投入时长（分钟，可留空）</label><input className="input" type="number" min="0" value={logForm.minutes} onChange={(e) => setLogForm({ ...logForm, minutes: e.target.value })} placeholder="只记消费可留空" /></div>
-          <div className="field"><label>支出（元，可留空）</label><input className="input" type="number" min="0" step="0.01" value={logForm.cost} onChange={(e) => setLogForm({ ...logForm, cost: e.target.value })} placeholder="画材、课程等花费" /></div>
-          <div className="field full"><label>产出（可留空）</label><input className="input" value={logForm.output} onChange={(e) => setLogForm({ ...logForm, output: e.target.value })} placeholder="例如：完成一幅静物" /></div>
-          <div className="field full"><label>备注</label><input className="input" value={logForm.note} onChange={(e) => setLogForm({ ...logForm, note: e.target.value })} placeholder="今天画了什么、卡在哪里" /></div>
+          <div className="field"><label>支出（元，可留空）</label><input className="input" type="number" min="0" step="0.01" value={logForm.cost} onChange={(e) => setLogForm({ ...logForm, cost: e.target.value })} placeholder="相关花费（可留空）" /></div>
+          <div className="field full"><label>产出（可留空）</label><input className="input" value={logForm.output} onChange={(e) => setLogForm({ ...logForm, output: e.target.value })} placeholder="这次完成了什么（可留空）" /></div>
+          <div className="field full"><label>备注</label><input className="input" value={logForm.note} onChange={(e) => setLogForm({ ...logForm, note: e.target.value })} placeholder="补充备注（可留空）" /></div>
         </div>
       </Modal>
     </>

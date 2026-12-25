@@ -1,5 +1,5 @@
 const PREFIX = 'lifeos-mobile-shell-';
-const CACHE = PREFIX + 'v18';
+const CACHE = PREFIX + 'v19';
 const SHELL = [
   '/', '/styles.css', '/api.js', '/app.js', '/catalog.js', '/forms.js', '/health.js', '/home.js',
   '/media.js', '/options.js', '/queue.js', '/relationships.js',

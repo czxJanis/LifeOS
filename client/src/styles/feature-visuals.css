@@ -2,12 +2,6 @@
 .body-model-stage { position: relative; min-height: 440px; border-radius: 16px; background: radial-gradient(ellipse at 45% 25%,#fff 0%,#edf4ef 55%,#d4e9e2 100%); overflow: hidden; }
 .body-model-stage canvas { width: 100%; height: 440px; display: block; position: relative; cursor: grab; touch-action: none; }
 .body-model-stage canvas:active { cursor: grabbing; }
-.body-model-placeholder-stage { display: flex; align-items: center; justify-content: center; min-height: 440px; }
-.body-model-placeholder { text-align: center; max-width: 340px; padding: 26px 20px; color: var(--muted); line-height: 1.7; }
-.body-model-placeholder svg { color: #2f8c78; }
-.body-model-placeholder b { font-size: 15px; color: var(--ink); margin: 10px 0 4px; display: block; }
-.body-model-placeholder p { font-size: 12.5px; margin: 0 0 14px; }
-.body-model-placeholder .tiny.muted { display: block; margin-top: 12px; font-size: 11.5px; }
 .body-model-actions { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
 .body-model-actions button { display: inline-flex; align-items: center; }
 .body-model-actions button:disabled { opacity: 0.65; }
@@ -25,7 +19,7 @@
 .rpg-badge-desc { font-size: 12px; line-height: 1.6; }
 .rpg-badge-num { font-size: 12px; }
 .rpg-badges { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-@media(max-width:480px) { .rpg-badges { grid-template-columns: 1fr; } .body-model-stage,.body-model-placeholder-stage,.body-model-stage canvas { min-height: 380px; height: 380px; } }
+@media(max-width:480px) { .rpg-badges { grid-template-columns: 1fr; } .body-model-stage,.body-model-stage canvas { min-height: 380px; height: 380px; } }
 @media(prefers-reduced-motion:reduce) { .rpg-badge:hover .badge-artwork { transform: none; } }
 
 .rpg-radar svg { max-width: 100%; height: auto; }

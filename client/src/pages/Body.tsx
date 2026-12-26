@@ -5,6 +5,7 @@ import { BodyFigure } from '../components/BodyFigure';
 import { LineChart, Radar } from '../components/charts';
 import { Empty, Icon, Loading, Modal, ScoreRing, Tag, Track } from '../components/ui';
 import { api } from '../lib/api';
+import { MALE_DEFAULT_MODEL_URL } from '../lib/body-mesh';
 import { useFetch } from '../lib/hooks';
 import { shortDate, todayISO } from '../lib/format';
 import { toast } from '../lib/toast';
@@ -162,7 +163,13 @@ export function Body() {
   const maleModel = body.models?.male;
   const isMale = profile.gender === 'male';
   const customMaleModel = isMale && maleModel?.custom && maleModel.version ? maleModel : null;
-  const modelUrl = customMaleModel ? `/api/body/model/male?v=${encodeURIComponent(customMaleModel.version!)}` : undefined;
+  // 男性：有自定义显示自定义，否则显示内置默认模型；女性走围度形变
+  const modelUrl = customMaleModel
+    ? `/api/body/model/male?v=${encodeURIComponent(customMaleModel.version!)}`
+    : isMale ? MALE_DEFAULT_MODEL_URL : undefined;
+  const modelLabel = customMaleModel
+    ? `自定义男性模型${customMaleModel.name ? ` · ${customMaleModel.name}` : ''}`
+    : isMale ? '内置男性模型' : undefined;
 
   /* ---------- actions ---------- */
   const openMetric = (row?: BodyMetric) => {
@@ -289,7 +296,7 @@ export function Body() {
     try {
       const dataBase64 = await fileToBase64(file);
       await api.post('/body/model', { gender: 'male', filename: file.name, dataBase64 });
-      toast('男性 3D 模型已保存，仅在本机数据目录中');
+      toast(customMaleModel ? '男性 3D 模型已更新，仅在本机数据目录中' : '男性 3D 模型已保存，已替换内置默认模型');
       refresh();
     } catch (err: any) {
       toast(err.message || '上传失败', 'error');
@@ -301,11 +308,11 @@ export function Body() {
 
   const removeModel = async () => {
     if (!customMaleModel) return;
-    if (!window.confirm('确定删除已上传的男性 3D 模型吗？删除后健身页将提示重新上传。')) return;
+    if (!window.confirm('确定删除已上传的男性 3D 模型吗？删除后将恢复内置默认模型。')) return;
     setModelBusy(true);
     try {
       await api.del('/body/model/male');
-      toast('已删除自定义模型');
+      toast('已删除自定义模型，恢复内置默认模型');
       refresh();
     } catch (err: any) {
       toast(err.message || '删除失败', 'error');
@@ -428,7 +435,7 @@ export function Body() {
           <div className="card-head">
             <div>
               <div className="card-title">3D 形体</div>
-              <div className="card-sub">{customMaleModel ? '显示已上传的男性 3D 模型，可拖动旋转；按上传原形显示' : isMale ? '男性档案使用自定义 3D 模型，上传后在这里显示' : '根据胸 / 腰 / 臀估算比例，可拖动旋转模型'}</div>
+              <div className="card-sub">{customMaleModel ? '显示已上传的男性 3D 模型，可拖动旋转；按上传原形显示' : isMale ? '显示内置男性 3D 模型，可拖动旋转；上传后可按自定义模型替换' : '根据胸 / 腰 / 臀估算比例，可拖动旋转模型'}</div>
             </div>
             <div className="row" style={{ gap: 6 }}>
               <Tag tone="emerald">{body.shape.label}</Tag>
@@ -437,40 +444,22 @@ export function Body() {
           </div>
           <div className="body-hero">
             <div className="figure-wrap">
-              {isMale && !customMaleModel ? (
-                <div className="body-model">
-                  <div className="body-model-stage body-model-placeholder-stage">
-                    <div className="body-model-placeholder">
-                      <Icon name="body" size={38} />
-                      <b>尚未上传男性 3D 模型</b>
-                      <p>选择男性档案后不会默认使用女性模型。上传本地 .glb 或 .bin 模型，会在这里按上传模型显示。</p>
-                      <div className="row" style={{ justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <button className="btn primary sm" disabled={modelBusy} onClick={() => modelInput.current?.click()}>
-                          <Icon name="upload" size={13} /> {modelBusy ? '上传中…' : '上传男性 3D 模型'}
-                        </button>
-                      </div>
-                      <span className="tiny muted">仅保存在本机数据目录 · glTF 2.0 .glb 或 LifeOS .bin · 最大 20MB · 顶点不超过 65535</span>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <BodyFigure
-                    height={profile.height}
-                    bust={latest.bust}
-                    waist={latest.waist}
-                    hip={latest.hip}
-                    modelUrl={modelUrl}
-                    modelLabel={customMaleModel ? `自定义男性模型${customMaleModel.name ? ` · ${customMaleModel.name}` : ''}` : undefined}
-                    morph={!customMaleModel}
-                  />
+              <BodyFigure
+                height={profile.height}
+                bust={latest.bust}
+                waist={latest.waist}
+                hip={latest.hip}
+                modelUrl={modelUrl}
+                modelLabel={modelLabel}
+                morph={!isMale}
+              />
+              {isMale && (
+                <div className="body-model-actions">
+                  <button className="btn ghost sm" disabled={modelBusy} onClick={() => modelInput.current?.click()}><Icon name="upload" size={13} /> {modelBusy ? '上传中…' : customMaleModel ? '更换模型' : '上传模型'}</button>
                   {customMaleModel && (
-                    <div className="body-model-actions">
-                      <button className="btn ghost sm" disabled={modelBusy} onClick={() => modelInput.current?.click()}><Icon name="upload" size={13} /> {modelBusy ? '上传中…' : '更换模型'}</button>
-                      <button className="btn ghost sm" disabled={modelBusy} onClick={removeModel}><Icon name="trash" size={13} /> 删除模型</button>
-                    </div>
+                    <button className="btn ghost sm" disabled={modelBusy} onClick={removeModel}><Icon name="trash" size={13} /> 删除模型</button>
                   )}
-                </>
+                </div>
               )}
               <input ref={modelInput} type="file" accept=".glb,.bin" hidden onChange={(e) => uploadModel(e.target.files?.[0])} />
             </div>

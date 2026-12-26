@@ -183,3 +183,42 @@ test('custom male 3D model upload, serving and removal stay in isolated data dir
   assert.deepEqual((await request('/body')).data.models.male, { custom: false, version: null, format: null, name: '' });
   assert.equal(fs.existsSync(path.join(dir, 'body-models', binUpload.data.male.version)), false);
 });
+
+test('built-in male default model ships as a valid BODY v3 mesh', () => {
+  const buffer = fs.readFileSync(new URL('../client/public/models/male-body.bin', import.meta.url));
+  assert.equal(buffer.toString('ascii', 0, 4), 'BODY');
+  assert.equal(buffer.readUInt32LE(4), 3);
+  const vertexCount = buffer.readUInt32LE(8);
+  const triCount = buffer.readUInt32LE(12);
+  assert.ok(vertexCount > 10000 && vertexCount <= 65535, `vertexCount=${vertexCount}`);
+  assert.ok(triCount > 0);
+  // 布局与 parseBodyMesh 一致：位置块 → 法线块 → 顶点色块 → 索引块
+  assert.equal(buffer.length, 16 + vertexCount * 12 + triCount * 6);
+
+  // 归一化：y 在 0–1（脚 0 头 1），x 水平居中
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (let i = 0; i < vertexCount; i++) {
+    const x = buffer.readInt16LE(16 + i * 6) / 32767;
+    const y = buffer.readInt16LE(18 + i * 6) / 32767;
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  assert.ok(minY >= -0.001 && minY <= 0.001, `minY=${minY}`);
+  assert.ok(maxY > 0.999 && maxY <= 1.001, `maxY=${maxY}`);
+  assert.ok(Math.abs(minX + maxX) < 0.01, `centerX=${(minX + maxX) / 2}`);
+
+  // 索引不越界；顶点色来自贴图烘焙，应有多种颜色而非纯色
+  const colorOffset = 16 + vertexCount * 9;
+  const indexOffset = 16 + vertexCount * 12;
+  const colorSet = new Set();
+  for (let i = 0; i < vertexCount; i++) {
+    colorSet.add(`${buffer[colorOffset + i * 3]},${buffer[colorOffset + i * 3 + 1]},${buffer[colorOffset + i * 3 + 2]}`);
+  }
+  assert.ok(colorSet.size > 100, `uniqueColors=${colorSet.size}`);
+  for (let i = 0; i < triCount * 3; i++) {
+    const index = buffer.readUInt16LE(indexOffset + i * 2);
+    assert.ok(index < vertexCount, `index ${i} = ${index}`);
+  }
+});

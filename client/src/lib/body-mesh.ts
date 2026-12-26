@@ -13,6 +13,11 @@ const DEFAULT_MODEL_URL = typeof import.meta !== 'undefined' && import.meta.env?
   ? `${import.meta.env.BASE_URL}models/body.bin?v=3`
   : '/models/body.bin?v=3';
 
+/** 内置男性默认模型（scripts/bake-male-body.mjs 从 GLB 烘焙），未上传自定义模型时显示 */
+export const MALE_DEFAULT_MODEL_URL = typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL
+  ? `${import.meta.env.BASE_URL}models/male-body.bin?v=1`
+  : '/models/male-body.bin?v=1';
+
 /**
  * 内置女性人体网格（约 3.2 万顶点 / 6.6 万面）或同格式自定义 .bin 模型。
  * 二进制格式：'BODY' + u32 version + u32 vertexCount + u32 triCount，

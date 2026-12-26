@@ -29,7 +29,7 @@ export function BodyFigure(props: BodyDimensions & { modelUrl?: string; modelLab
   const [fallback, setFallback] = useState(false);
   const dimensions = useRef(props);
   const { height, bust, waist, hip, modelUrl, modelLabel } = props;
-  // 内置女性模型按用户围度形变；自定义模型（男性上传）按上传原形显示，避免误用女性形变基准
+  // 内置女性模型按用户围度形变；男性模型（内置或上传）按原形显示，避免误用女性形变基准
   const shouldMorph = props.morph !== false;
 
   // 三围变化时重新形变（模型已加载才生效）
@@ -92,6 +92,6 @@ export function BodyFigure(props: BodyDimensions & { modelUrl?: string; modelLab
 
     </div>
     {!fallback && <div className="body-model-views" aria-label="形体观察角度">{([['立体',-.28],['正面',0],['侧面',Math.PI/2],['背面',Math.PI]] as const).map(([label,angle])=><button key={label} className={view===label?'active':''} aria-pressed={view===label} onClick={()=>rotate(angle,label)}>{label}</button>)}</div>}
-    <p className="body-model-caption">{fallback ? '当前设备不支持 3D，已显示比例示意图。' : '拖动模型或使用方向键，观察不同角度。'}<br/>{modelLabel ? `${modelLabel} · 按上传原形显示` : '基于真实人体扫描重建的形体模型，用于观察比例关系。'}</p>
+    <p className="body-model-caption">{fallback ? '当前设备不支持 3D，已显示比例示意图。' : '拖动模型或使用方向键，观察不同角度。'}<br/>{modelLabel ? `${modelLabel} · ${shouldMorph ? '按围度形变显示' : '按原形显示'}` : '基于真实人体扫描重建的形体模型，用于观察比例关系。'}</p>
   </div>;
 }

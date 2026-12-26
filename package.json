@@ -19,7 +19,7 @@
     "data": "node scripts/manage-data.mjs",
     "test": "node --test tests/*.test.js",
     "check": "node scripts/check-syntax.mjs && npm run lint && npm run build && npm test",
-    "lint": "node client/node_modules/oxlint/bin/oxlint client/src client/mobile server tests scripts/check-syntax.mjs scripts/setup-mobile.mjs scripts/bake-male-body.mjs"
+    "lint": "node client/node_modules/oxlint/bin/oxlint client/src client/mobile server tests scripts/check-syntax.mjs scripts/setup-mobile.mjs scripts/bake-male-body.mjs scripts/measure-body-bands.mjs"
   },
   "dependencies": {
     "express": "^5.3.0"

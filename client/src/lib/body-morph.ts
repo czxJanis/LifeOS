@@ -3,11 +3,27 @@ import type { BodyDimensions } from './body-mesh';
 // 形变基准：网格自身在该高度的实测围度（椭圆近似，按归一化身高换算成 cm）。
 // 缩放系数 = 用户围度 / 模型围度，因此填多少，模型该处的围度就是多少。
 // 该模型是单臂垂落、单臂抬起的不对称姿势，身体质心偏离 x=0，必须绕逐层实测中心缩放。
-const MORPH_BANDS: readonly [number, 'bust' | 'waist' | 'hip', number, number, number][] = [
+type MorphBand = readonly [number, 'bust' | 'waist' | 'hip', number, number, number];
+
+// 女性基准：网格在参考身高 167cm 下的胸 / 腰 / 臀实测围度
+const FEMALE_BANDS: readonly MorphBand[] = [
   [0.735, 'bust', 91, 0.028, 0.048],
   [0.67, 'waist', 71, 0.044, 0.044],
   [0.505, 'hip', 91, 0.044, 0.044],
 ];
+
+// 男性基准：男性网格在参考身高 175cm 下的实测围度（带位取躯干截面，
+// 剔除贴身手臂 / 手部顶点；复现与标定见 scripts/measure-body-bands.mjs）
+const MALE_BANDS: readonly MorphBand[] = [
+  [0.74, 'bust', 94, 0.03, 0.05],
+  [0.65, 'waist', 73, 0.045, 0.045],
+  [0.51, 'hip', 103, 0.045, 0.045],
+];
+
+/** 按性别取形变基准；未指定默认女性（与历史行为一致）。 */
+export function morphBands(gender?: string): readonly MorphBand[] {
+  return gender === 'male' ? MALE_BANDS : FEMALE_BANDS;
+}
 
 const CENTER_LEVELS = 256;
 
@@ -34,19 +50,21 @@ export function buildCenters(base: Float32Array): Float32Array {
   return centers;
 }
 
-/** 按用户三围对网格做横向形变，结果写入 outPos，并按形变后几何重算顶点法线写入 outNor。 */
+/** 按用户三围对网格做横向形变，结果写入 outPos，并按形变后几何重算顶点法线写入 outNor。
+ * gender 选择形变基准（'male' 用男性网格实测值，其余走女性基准）。 */
 export function applyDimensions(
   base: Float32Array, indices: Uint16Array, dims: BodyDimensions, centers: Float32Array,
-  outPos: Float32Array, outNor: Float32Array,
+  outPos: Float32Array, outNor: Float32Array, gender?: string,
 ) {
-  const ratios = MORPH_BANDS.map(([, key, base2]) =>
+  const bands = morphBands(gender);
+  const ratios = bands.map(([, key, base2]) =>
     Math.min(1.8, Math.max(0.5, (dims[key] || base2) / base2)));
   for (let i = 0; i < base.length; i += 3) {
     const y = base[i + 1];
     let s = 1;
     for (let b = 0; b < 3; b++) {
-      const dy = y - MORPH_BANDS[b][0];
-      const sigma = dy > 0 ? MORPH_BANDS[b][3] : MORPH_BANDS[b][4];
+      const dy = y - bands[b][0];
+      const sigma = dy > 0 ? bands[b][3] : bands[b][4];
       const d = dy / sigma;
       s += (ratios[b] - 1) * Math.exp(-d * d);
     }

@@ -14,11 +14,18 @@ function latestMetric(metrics) {
   }, null);
 }
 
-export function classifyShape(bust, waist, hip, whr) {
+/** 体型判定：女性按腰臀与胸腰差分型；男性按腰臀比（WHO 0.90 线）与 V 型轮廓分型 */
+export function classifyShape(bust, waist, hip, whr, gender = '') {
   if (!bust || !waist || !hip) return { key: 'unknown', label: '数据待完善', detail: '补全胸围、腰围、臀围后生成体型判断。' };
   const bw = bust / waist;
   const hw = hip / waist;
   const diff = hip - bust;
+  if (gender === 'male') {
+    if (whr >= 0.9) return { key: 'apple', label: '苹果型', detail: '腰腹堆积明显（中心性肥胖风险），建议有氧与核心训练，把腰臀比降到 0.90 以内。' };
+    if (bw >= 1.25) return { key: 'inverted', label: '倒三角', detail: '肩胸明显宽于腰，V 型轮廓基础好；保持胸背训练，注意腰腹状态。' };
+    if (hw >= 1.22) return { key: 'pear', label: '梨型', detail: '脂肪更偏臀腿分布，可用下肢训练与整体减脂平衡比例。' };
+    return { key: 'straight', label: '直筒型', detail: '胸腰臀差距较小，可通过力量训练强化胸肩宽度与腰线。' };
+  }
   if (bw >= 1.2 && hw >= 1.2) {
     if (diff >= 8) return { key: 'pear', label: '梨型 · 沙漏底子', detail: '臀围明显大于胸围，腰线清晰；塑形重点是上半身与背部宽度。' };
     if (diff <= -8) return { key: 'inverted', label: '倒三角 · 沙漏底子', detail: '肩背线条突出、臀围相对收敛；可加强臀腿与下肢线条。' };
@@ -61,17 +68,24 @@ export function bodySummary() {
   const m2 = (height / 100) ** 2;
   const bmi = m2 ? merged.weight / m2 : 0;
   const whr = merged.hip ? merged.waist / merged.hip : 0;
-  const shape = classifyShape(merged.bust, merged.waist, merged.hip, whr);
+  const gender = profile.gender === 'male' ? 'male' : 'female';
+  const shape = classifyShape(merged.bust, merged.waist, merged.hip, whr, gender);
   const range = { min: round(18.5 * m2), max: round(22.9 * m2) };
   const shapeSnapshot = shape.key === 'unknown' ? null : shape;
 
+  // 比例评分与腰臀比健康线按性别取参考：男性 WHO 高风险线 0.90，女性 0.80
+  const ideals = gender === 'male'
+    ? { bust: [0.56, 0.05, 1, 0.5], waist: [0.45, 0.07, 1, 0.3], hip: [0.54, 0.06, 1, 0.5], whr: [0.85, 0.09, 1, 0.6], bmi: [22, 3.5, 0.6, 0.6] }
+    : { bust: [0.535, 0.05, 1, 0.5], waist: [0.405, 0.08, 1, 0.3], hip: [0.56, 0.06, 1, 0.5], whr: [0.73, 0.1, 1, 0.6], bmi: [20.5, 3.5, 0.6, 0.6] };
+  const whrLine = gender === 'male' ? 0.9 : 0.8;
+
   const axes = height
     ? [
-        { key: 'bust', label: '胸围比例', actual: merged.bust / height, ideal: 0.535, score: axisScore(merged.bust / height, 0.535, 0.05, 1, 0.5) },
-        { key: 'waist', label: '腰围比例', actual: merged.waist / height, ideal: 0.405, score: axisScore(merged.waist / height, 0.405, 0.08, 1, 0.3) },
-        { key: 'hip', label: '臀围比例', actual: merged.hip / height, ideal: 0.56, score: axisScore(merged.hip / height, 0.56, 0.06, 1, 0.5) },
-        { key: 'whr', label: '腰臀比', actual: whr, ideal: 0.73, score: axisScore(whr, 0.73, 0.1, 1, 0.6) },
-        { key: 'bmi', label: '体重指数', actual: bmi, ideal: 20.5, score: axisScore(bmi, 20.5, 3.5, 0.6, 0.6) },
+        { key: 'bust', label: '胸围比例', actual: merged.bust / height, ideal: ideals.bust[0], score: axisScore(merged.bust / height, ...ideals.bust) },
+        { key: 'waist', label: '腰围比例', actual: merged.waist / height, ideal: ideals.waist[0], score: axisScore(merged.waist / height, ...ideals.waist) },
+        { key: 'hip', label: '臀围比例', actual: merged.hip / height, ideal: ideals.hip[0], score: axisScore(merged.hip / height, ...ideals.hip) },
+        { key: 'whr', label: '腰臀比', actual: whr, ideal: ideals.whr[0], score: axisScore(whr, ...ideals.whr) },
+        { key: 'bmi', label: '体重指数', actual: bmi, ideal: ideals.bmi[0], score: axisScore(bmi, ...ideals.bmi) },
       ].map((a) => ({ ...a, actual: round(a.actual, 2), score: Math.round(a.score) }))
     : [];
 
@@ -83,7 +97,7 @@ export function bodySummary() {
   const evaluation = [
     `${shape.label}${shape.key === 'unknown' ? '' : '，'}`,
     height ? `BMI ${round(bmi, 1)}（正常区间 ${range.min}–${range.max}kg）` : '',
-    whr ? `腰臀比 ${round(whr, 2)}${whr <= 0.8 ? '，处于健康范围' : '，略高于健康参考线 0.80'}` : '',
+    whr ? `腰臀比 ${round(whr, 2)}${whr <= whrLine ? '，处于健康范围' : `，略高于健康参考线 ${whrLine.toFixed(2)}`}` : '',
     metrics.length > 1 ? `近 ${metrics.length} 次记录中体重 ${weightChange === 0 ? '保持稳定' : `${weightChange > 0 ? '+' : ''}${weightChange} kg`}、腰围 ${waistChange === 0 ? '保持稳定' : `${waistChange > 0 ? '+' : ''}${waistChange} cm`}。` : '',
     shape.key === 'unknown' ? '' : shape.detail,
   ]
@@ -105,6 +119,7 @@ export function bodySummary() {
     metrics,
     trend,
     shape: { ...shape, snapshot: shapeSnapshot },
+    whrLine,
     axes,
     overallScore,
     idealWeight: range,

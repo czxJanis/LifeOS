@@ -145,6 +145,31 @@ test('bundled mesh and responsive morph produce finite vertices and valid indice
   assert.notDeepEqual(positions, other);
 });
 
+test('male bundled mesh morphs against the male band baseline', () => {
+  const blob = fs.readFileSync(new URL('../client/public/models/male-body.bin', import.meta.url));
+  const buffer = blob.buffer.slice(blob.byteOffset, blob.byteOffset + blob.byteLength);
+  const mesh = parseBodyMesh(buffer);
+  const centers = buildCenters(mesh.positions);
+  const positions = new Float32Array(mesh.positions.length);
+  const normals = new Float32Array(mesh.normals.length);
+  // 男性基准三围（94 / 73 / 103）= 模型实测值：比例全为 1，保持原形
+  applyDimensions(mesh.positions, mesh.indices, { height: 175, bust: 94, waist: 73, hip: 103 }, centers, positions, normals, 'male');
+  assert.ok(positions.every(Number.isFinite));
+  assert.ok(normals.every(Number.isFinite));
+  for (let i = 0; i < positions.length; i += 1) {
+    assert.ok(Math.abs(positions[i] - mesh.positions[i]) < 1e-5, `vertex ${i} drifted`);
+  }
+  assert.ok(mesh.indices.every(index => index < positions.length / 3));
+  // 三围偏离基准时按比例形变
+  const larger = new Float32Array(positions.length);
+  applyDimensions(mesh.positions, mesh.indices, { height: 175, bust: 104, waist: 83, hip: 113 }, centers, larger, normals, 'male');
+  assert.notDeepEqual(positions, larger);
+  // 同一组三围用女性基准缩放结果不同：基准按性别选择
+  const femaleBands = new Float32Array(positions.length);
+  applyDimensions(mesh.positions, mesh.indices, { height: 175, bust: 104, waist: 83, hip: 113 }, centers, femaleBands, normals);
+  assert.notDeepEqual(larger, femaleBands);
+});
+
 test('configured model gateway performs a real HTTP inference request with sufficient output budget',async t=>{
   const http=await import('node:http');
   const sources=careerEvidence(),previousSettings=getDb().settings;

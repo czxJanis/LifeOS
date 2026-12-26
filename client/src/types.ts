@@ -232,6 +232,7 @@ export interface BodySummary {
   metrics: BodyMetric[];
   trend: { date: string; weight: number; bust: number; waist: number; hip: number }[];
   shape: { key: string; label: string; detail: string; snapshot: unknown };
+  whrLine: number;
   axes: { key: string; label: string; actual: number; ideal: number; score: number }[];
   overallScore: number;
   idealWeight: { min: number; max: number };

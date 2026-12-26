@@ -19,7 +19,7 @@ void main(){
   gl_FragColor=vec4(base*(.38+wrap*.72)+vec3(1.,.96,.9)*shine*.06+vec3(.60,.76,.66)*rim*.08,1.);
 }`;
 
-export function BodyFigure(props: BodyDimensions & { modelUrl?: string; modelLabel?: string; morph?: boolean }) {
+export function BodyFigure(props: BodyDimensions & { modelUrl?: string; modelLabel?: string; morph?: boolean; gender?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<((angle: number) => void) | null>(null);
   const morph = useRef<((dims: BodyDimensions) => void) | null>(null);
@@ -28,8 +28,8 @@ export function BodyFigure(props: BodyDimensions & { modelUrl?: string; modelLab
   const [view, setView] = useState('立体');
   const [fallback, setFallback] = useState(false);
   const dimensions = useRef(props);
-  const { height, bust, waist, hip, modelUrl, modelLabel } = props;
-  // 内置女性模型按用户围度形变；男性模型（内置或上传）按原形显示，避免误用女性形变基准
+  const { height, bust, waist, hip, modelUrl, modelLabel, gender } = props;
+  // 内置模型按用户围度形变（按性别选基准）；自定义上传模型几何未知，按原形显示
   const shouldMorph = props.morph !== false;
 
   // 三围变化时重新形变（模型已加载才生效）
@@ -67,7 +67,7 @@ export function BodyFigure(props: BodyDimensions & { modelUrl?: string; modelLab
         const angle=gl.getUniformLocation(program,'angle'), aspect=gl.getUniformLocation(program,'aspect');
         renderer.current=(value:number)=>{if(!element.isConnected)return;const ratio=Math.min(window.devicePixelRatio||1,2),width=Math.max(1,Math.round(element.clientWidth*ratio)),height=Math.max(1,Math.round(element.clientHeight*ratio));if(element.width!==width||element.height!==height){element.width=width;element.height=height;}gl.viewport(0,0,width,height);gl.uniform1f(angle,value);gl.uniform1f(aspect,width/height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,mesh.indices.length,gl.UNSIGNED_SHORT,0);};
         morph.current=(dims:BodyDimensions)=>{
-          if (centers) applyDimensions(mesh.positions,mesh.indices,dims,centers,deformedPos,deformedNor);
+          if (centers) applyDimensions(mesh.positions,mesh.indices,dims,centers,deformedPos,deformedNor,gender);
           else { deformedPos.set(mesh.positions); deformedNor.set(mesh.normals); }
           gl.bindBuffer(gl.ARRAY_BUFFER,buffers[0]);gl.bufferSubData(gl.ARRAY_BUFFER,0,deformedPos);
           gl.bindBuffer(gl.ARRAY_BUFFER,buffers[1]);gl.bufferSubData(gl.ARRAY_BUFFER,0,deformedNor);
@@ -79,7 +79,7 @@ export function BodyFigure(props: BodyDimensions & { modelUrl?: string; modelLab
     }).catch((error) => { if(disposed)return; console.error('[body-figure]',error); setFallback(true); });
     const lost=(event:Event)=>{event.preventDefault();setFallback(true);};element.addEventListener('webglcontextlost',lost);
     return ()=>{disposed=true;morph.current=null;element.removeEventListener('webglcontextlost',lost);cleanup();};
-  }, [modelUrl, shouldMorph]);
+  }, [modelUrl, shouldMorph, gender]);
   function rotate(angle:number,label:string) {rotation.current=angle;renderer.current?.(angle);setView(label);}
   return <div className="body-model">
     <div className="body-model-stage">

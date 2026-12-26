@@ -140,6 +140,42 @@ test('male profile hides period records while keeping them for switching back', 
   assert.equal(restored.data.periods.length, 2);
 });
 
+test('body evaluation follows gender: male uses WHO 0.90 line and male ideals', async () => {
+  // 种子档案为女性（90 / 76 / 97，腰臀比 0.78）
+  const female = await request('/body');
+  assert.equal(female.status, 200);
+  assert.equal(female.data.whrLine, 0.8);
+  assert.equal(female.data.axes.find((a) => a.key === 'whr').ideal, 0.73);
+  assert.equal(female.data.axes.find((a) => a.key === 'bmi').ideal, 20.5);
+  assert.equal(female.data.shape.key, 'pear');
+  assert.match(female.data.shape.detail, /下半身分布/);
+
+  await request('/body/profile', 'PUT', { gender: 'male' });
+  const male = await request('/body');
+  assert.equal(male.data.whrLine, 0.9);
+  assert.equal(male.data.axes.find((a) => a.key === 'whr').ideal, 0.85);
+  assert.equal(male.data.axes.find((a) => a.key === 'bmi').ideal, 22);
+  assert.equal(male.data.shape.key, 'pear');
+  // 同一组三围在男性口径下走男性分型文案
+  assert.match(male.data.shape.detail, /臀腿分布/);
+  assert.notEqual(male.data.overallScore, 0);
+
+  await request('/body/profile', 'PUT', { gender: 'female' });
+  const back = await request('/body');
+  assert.equal(back.data.whrLine, 0.8);
+});
+
+test('classifyShape applies male rules to the same measurements', async () => {
+  const { classifyShape } = await import('../server/services/body.js');
+  // 胸 100 / 腰 80 / 臀 100：女性口径判沙漏，男性口径按 V 型轮廓判倒三角
+  assert.equal(classifyShape(100, 80, 100, 0.8, 'female').key, 'hourglass');
+  assert.equal(classifyShape(100, 80, 100, 0.8, 'male').key, 'inverted');
+  // 腰臀比 0.92：男性按 WHO 0.90 线判苹果型（中心性肥胖风险）
+  assert.equal(classifyShape(100, 92, 100, 0.92, 'male').key, 'apple');
+  // 胸 95 / 腰 80 / 臀 100：男性臀腰比 1.25 ≥ 1.22 判梨型
+  assert.equal(classifyShape(95, 80, 100, 0.8, 'male').key, 'pear');
+});
+
 test('custom male 3D model upload, serving and removal stay in isolated data dir', async () => {
   const empty = await request('/body');
   assert.deepEqual(empty.data.models.male, { custom: false, version: null, format: null, name: '' });

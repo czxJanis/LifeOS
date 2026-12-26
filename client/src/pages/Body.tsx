@@ -163,7 +163,7 @@ export function Body() {
   const maleModel = body.models?.male;
   const isMale = profile.gender === 'male';
   const customMaleModel = isMale && maleModel?.custom && maleModel.version ? maleModel : null;
-  // 男性：有自定义显示自定义，否则显示内置默认模型；女性走围度形变
+  // 男性：有自定义显示自定义（几何未知按原形），否则内置模型按三围形变；女性同样按三围形变
   const modelUrl = customMaleModel
     ? `/api/body/model/male?v=${encodeURIComponent(customMaleModel.version!)}`
     : isMale ? MALE_DEFAULT_MODEL_URL : undefined;
@@ -435,7 +435,7 @@ export function Body() {
           <div className="card-head">
             <div>
               <div className="card-title">3D 形体</div>
-              <div className="card-sub">{customMaleModel ? '显示已上传的男性 3D 模型，可拖动旋转；按上传原形显示' : isMale ? '显示内置男性 3D 模型，可拖动旋转；上传后可按自定义模型替换' : '根据胸 / 腰 / 臀估算比例，可拖动旋转模型'}</div>
+              <div className="card-sub">{customMaleModel ? '显示已上传的男性 3D 模型，可拖动旋转；按上传原形显示' : isMale ? '根据胸 / 腰 / 臀对内置男性模型形变，可拖动旋转；上传后可按自定义模型替换' : '根据胸 / 腰 / 臀估算比例，可拖动旋转模型'}</div>
             </div>
             <div className="row" style={{ gap: 6 }}>
               <Tag tone="emerald">{body.shape.label}</Tag>
@@ -451,7 +451,8 @@ export function Body() {
                 hip={latest.hip}
                 modelUrl={modelUrl}
                 modelLabel={modelLabel}
-                morph={!isMale}
+                gender={isMale ? 'male' : 'female'}
+                morph={!customMaleModel}
               />
               {isMale && (
                 <div className="body-model-actions">
@@ -469,7 +470,7 @@ export function Body() {
                 <div>
                   <div className="tiny muted">体型判定</div>
                   <div style={{ fontSize: 18, fontWeight: 620, marginTop: 4 }}>{body.shape.label}</div>
-                  <div className="tiny muted" style={{ marginTop: 4 }}>腰臀比 {latest.whr} · {latest.whr <= 0.8 ? '健康范围' : '略高于参考线'}</div>
+                  <div className="tiny muted" style={{ marginTop: 4 }}>腰臀比 {latest.whr} · {latest.whr <= body.whrLine ? '健康范围' : `略高于参考线 ${body.whrLine.toFixed(2)}`}</div>
                 </div>
               </div>
               <div className="metric-tags">
